@@ -1,13 +1,22 @@
 {
   "name": "tessera-desk",
   "version": "1.0.0",
-  "description": "Tessera Desk: one AI agent that trades perps on autopilot in paper mode and helps you write code",
+  "description": "Tessera Desk: one AI agent that trades perps on autopilot and helps you write code",
   "type": "module",
   "main": "server.js",
   "scripts": {
+    "build": "node build.mjs",
     "start": "node server.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@privy-io/react-auth": "^3.0.0",
+    "buffer": "^6.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "viem": "^2.21.0",
+    "esbuild": "^0.25.0"
   }
 }

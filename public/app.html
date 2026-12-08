@@ -76,12 +76,13 @@
             <li>Your wallet signs once to allow a trading key that lives in this tab. The key can trade but cannot withdraw</li>
           </ul>
           <div class="lv-actions">
-            <button type="button" class="ap-toggle" id="lvMain">Connect wallet</button>
+            <button type="button" class="ap-toggle" id="lvMain">Sign in</button>
             <button type="button" class="dk-btn" id="lvOff" hidden>Turn off live trading</button>
           </div>
           <p class="lv-msg" id="lvMsg" role="status" aria-live="polite"></p>
           <div class="lv-funds" id="lvFunds" hidden>
             <p class="ap-sub">Funds</p>
+            <p class="ap-hint">Your wallet address: <b class="lv-addr" id="lvAddr"></b>. To add funds, send USDC and a little ETH (for gas) to this address on the Arbitrum network, then press Deposit.</p>
             <dl class="lv-dl">
               <div><dt>In wallet (Arbitrum)</dt><dd id="lvWalletUsdc">&mdash;</dd></div>
               <div><dt>On Hyperliquid</dt><dd id="lvHlUsdc">&mdash;</dd></div>

@@ -28,17 +28,22 @@ public/            the website (static HTML, CSS and JS, no build step)
   hl.js                               Live mode: signs and sends approved orders to Hyperliquid from the browser
   docs.html terms.html privacy.html legal.css
 api/desk.js        Vercel function: POST /api/desk
-lib/auth.js        Google sign-in check (GET/POST /api/auth)
+src/privy.js       sign-in through Privy; `npm run build` bundles it into public/privy.js (Vercel does this on deploy)
+build.mjs          the build script (esbuild)
 lib/desk-agent.js  the agent: modes "autopilot", "code" and "ask"
-server.js          run everything locally with `npm start`
+server.js          run everything locally with `npm install && npm run build && npm start`
 ```
+
+## Sign-in
+
+The Sign button uses [Privy](https://privy.io): email, Google or a wallet. Email and Google accounts get a wallet made by Privy.
+The Privy App ID is in `src/privy.js`; the site's domain must be listed under allowed origins in the Privy dashboard.
 
 ## Setup
 
 | Where | Variable | What it is |
 | --- | --- | --- |
 | Vercel | `ANTHROPIC_API_KEY` | Claude API key. **Required** for the autopilot and the agent |
-| Vercel | `GOOGLE_CLIENT_ID` | Google OAuth Web client ID. Needed for "Continue with Google". Without it that button is shown as not set up |
 | Vercel | `AI_MODEL` | Optional. Defaults to `claude-haiku-5-5` |
 | Vercel | `AGENT_PER_MINUTE`, `AGENT_PER_DAY` | Optional chat limits per visitor. Default 8 and 80 |
 | Vercel | `AUTOPILOT_PER_MINUTE`, `AUTOPILOT_PER_DAY` | Optional autopilot check limits per visitor. Default 3 and 400 |

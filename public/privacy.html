@@ -55,19 +55,19 @@
         <li><b>Autopilot checks.</b> While the autopilot is running, each check sends your paper balance, your open paper positions and the limits you set to our server and on to the AI provider, so it can decide what to do.</li>
         <li><b>Technical data.</b> Like any website, our hosting provider processes your IP address and basic request data. We use the IP address briefly to apply rate limits.</li>
         <li><b>Live mode (optional).</b> Your browser sends your wallet address and the orders you approve directly to Hyperliquid, and reads your Hyperliquid balance and positions from it. A deposit is a public transaction on the Arbitrum network sent by your wallet. While the live autopilot runs, your free margin and open positions are sent to our server and on to the AI provider, as in paper mode. The trading key your wallet approves is kept in the open tab only; it is never sent to our server.</li>
-        <li><b>Sign-in (optional).</b> If you choose "Continue with Google", Google sends us a sign-in token. Our server checks it with Google and returns your name and email address to your browser. If you choose "Connect wallet", your browser reads your public wallet address and asks you to sign a sign-in message, which our server checks. It is not a transaction. The wallet is never connected automatically, and it is forgotten when you close the tab.</li>
+        <li><b>Sign-in (optional).</b> Sign-in is provided by Privy. If you sign in with email or Google, Privy receives your email address and makes a wallet for your account; only you can sign with it. If you sign in with your own wallet, you sign a sign-in message, which is not a transaction. Our own server does not receive or store your sign-in details. You stay signed in on this browser until you sign out.</li>
       </ul>
       <p>We do not ask for payment details, and you can use every page without signing in.</p>
 
       <h2>2. What stays in your browser</h2>
-      <p>Your paper account (balance and positions), your autopilot limits, the autopilot's decision log and, if you sign in, your name and email address or your wallet address are saved in your browser's local storage. They are not stored on our servers. Clearing your browser data, or pressing "Reset paper account", removes them. Tessera Desk sets no cookies of its own.</p>
+      <p>Your paper account (balance and positions), your autopilot limits, the autopilot's decision log are saved in your browser's local storage. They are not stored on our servers. If you sign in, Privy keeps its sign-in session in this browser too. Clearing your browser data, or pressing "Reset paper account", removes them. Tessera Desk sets no cookies of its own; Privy may set its own for sign-in.</p>
 
       <h2>3. Services we use</h2>
       <ul>
         <li><b>Anthropic</b> &mdash; the AI model behind the agent. It receives the messages and autopilot data described above.</li>
         <li><b>Hyperliquid</b> &mdash; market data and, in Live mode, your account and orders. Your browser talks to its API directly, so it sees your IP address and, in Live mode, your wallet address.</li>
         <li><b>Vercel</b> &mdash; website hosting.</li>
-        <li><b>Google Sign-In</b> &mdash; only if you open the sign-in window. Your browser loads Google's sign-in script, which may set Google's own cookies.</li>
+        <li><b>Privy</b> &mdash; sign-in and the wallet made for email and Google accounts. Your browser loads Privy's sign-in code and talks to Privy directly. Privy receives the email address, Google account or wallet address you sign in with, and keeps you signed in on this browser.</li>
         <li><b>Google Fonts, OnlineWebFonts and cdnjs</b> &mdash; fonts and icons. Your browser loads them directly, so they see your IP address.</li>
       </ul>
       <p>Each service handles data under its own privacy policy. We do not sell your information.</p>

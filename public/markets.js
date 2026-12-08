@@ -149,7 +149,7 @@
       g("tkBalL").textContent = "Free margin";
       g("tkBal").textContent = live.acct ? "$" + live.acct.free.toFixed(2) + " USDC" : "—";
       if (armedOpen && Date.now() > armedOpen) disarm();
-      go.textContent = working ? "Sending…" : armedOpen ? "Confirm real order" : !live.user ? "Connect wallet" : !live.agent ? "Turn on live trading" : "Open " + side + " " + m.coin;
+      go.textContent = working ? "Sending…" : armedOpen ? "Confirm real order" : !live.user ? "Sign in" : !live.agent ? "Turn on live trading" : "Open " + side + " " + m.coin;
       go.disabled = working;
       return;
     }
@@ -206,6 +206,7 @@
   function pick(coin) { sel = coin; disarm(); rows(); head(); ticket(); chart(); }
 
   /* ---------- live mode: account ---------- */
+  function eth() { return (window.TesseraAuth && window.TesseraAuth.provider && window.TesseraAuth.provider()) || null; }
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
   function shortAddr(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
   function tkMsg(t) { g("tkMsg").textContent = t || ""; }
@@ -252,13 +253,13 @@
     g("mkOff").hidden = !live.agent;
     main.hidden = !!live.agent;
     if (!live.user) {
-      tag.textContent = "Off"; main.textContent = "Connect wallet";
-      text.textContent = u && u.type === "google"
-        ? "You are signed in with Google, which has no wallet. Live trading needs the wallet that holds your Hyperliquid account: press Connect wallet and sign a message to prove it is yours."
-        : "Connect the wallet that holds your Hyperliquid account. You will sign a message to prove it is yours.";
+      tag.textContent = "Off"; main.textContent = "Sign in";
+      text.textContent = u
+        ? "You are signed in, but your wallet is not ready in this browser yet. Wait a few seconds, or sign out and sign in again."
+        : "Sign in with email, Google or your own wallet. Live trading uses the Hyperliquid account of the wallet you sign in with.";
     } else if (!live.agent) {
-      tag.textContent = "Wallet connected"; main.textContent = "Turn on live trading";
-      text.textContent = "Wallet " + shortAddr(live.user) + " is connected. Turn on live trading to let this tab send the orders you confirm.";
+      tag.textContent = "Signed in"; main.textContent = "Turn on live trading";
+      text.textContent = "Wallet " + shortAddr(live.user) + " is ready. Turn on live trading to let this tab send the orders you confirm.";
     } else {
       tag.textContent = HLX.TESTNET ? "On · testnet" : "On · real funds";
       text.textContent = "Live trading is on for " + shortAddr(live.user) + ". " + (live.acct ? "Free margin on Hyperliquid: $" + live.acct.free.toFixed(2) + "." : (live.error || "Loading your account…"));
@@ -268,9 +269,9 @@
   }
   function liveMain() {
     if (!live.user) { if (window.TesseraAuth) window.TesseraAuth.open(); return; }
-    if (!window.ethereum) { mkMsg("No wallet found in this browser."); return; }
+    if (!eth()) { mkMsg("Your wallet is not ready. Sign out and sign in again."); return; }
     var b = g("mkMain"); b.disabled = true; mkMsg("Approve the trading key in your wallet…");
-    HLX.approveAgent(window.ethereum, live.user).then(function (agent) {
+    HLX.approveAgent(eth(), live.user).then(function (agent) {
       live.agent = agent; mkMsg("");
     }).catch(function (e) { mkMsg(friendly(e)); }).then(function () { b.disabled = false; return refreshLive(); }).then(paint);
   }
@@ -371,7 +372,7 @@
     var a = live.acct;
     if (!a || !a.pos.length) {
       body.innerHTML = '<tr class="dk-empty"><td colspan="7"></td></tr>';
-      body.querySelector("td").textContent = !live.user ? "Connect your wallet to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions on Hyperliquid.";
+      body.querySelector("td").textContent = !live.user ? "Sign in to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions on Hyperliquid.";
       return;
     }
     body.innerHTML = a.pos.map(function (p) {

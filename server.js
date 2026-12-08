@@ -2,7 +2,6 @@
 // Vercel serves /public and runs the functions in /api automatically.
 //   GET  /          → files from ./public (/markets → markets.html, like cleanUrls on Vercel)
 //   POST /api/desk  → the Tessera agent: autopilot decisions, coding help, perps questions (needs ANTHROPIC_API_KEY)
-//   GET/POST /api/auth → Google sign-in check (needs GOOGLE_CLIENT_ID)
 // Requires Node.js 18 or newer. No dependencies to install.
 
 import http from 'node:http';
@@ -22,7 +21,6 @@ try {
 } catch { /* no .env file — use real environment variables */ }
 
 const { handleDesk } = await import('./lib/desk-agent.js');
-const { handleAuth } = await import('./lib/auth.js');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(ROOT, 'public');
@@ -74,11 +72,6 @@ http.createServer(async (req, res) => {
         const { request, abort } = toRequest(req);
         const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'anon';
         return send(res, await handleDesk(request, ip), abort);
-      }
-      if (pathname === '/api/auth' && (req.method === 'GET' || req.method === 'POST')) {
-        const { request, abort } = toRequest(req);
-        const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'anon';
-        return send(res, await handleAuth(request, ip), abort);
       }
       res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not_found"}');
     }

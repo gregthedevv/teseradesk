@@ -412,3 +412,10 @@
   background: #fff;
   color: #000;
 }
+
+.lv-addr {
+  font-weight: 500;
+  color: #fff;
+  word-break: break-all;
+  user-select: all;
+}

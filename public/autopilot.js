@@ -151,7 +151,7 @@
     g("apOpen").textContent = a ? String(a.pos.length) : "—";
     if (!a || !a.pos.length) {
       body.innerHTML = '<tr class="dk-empty"><td colspan="7"></td></tr>';
-      body.querySelector("td").textContent = !live.user ? "Connect your wallet to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions.";
+      body.querySelector("td").textContent = !live.user ? "Sign in to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions.";
       return;
     }
     body.textContent = "";
@@ -249,6 +249,7 @@
   }
 
   /* ---------- live mode: account ---------- */
+  function eth() { return (window.TesseraAuth && window.TesseraAuth.provider && window.TesseraAuth.provider()) || null; }
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
   function lvMsg(text) { g("lvMsg").textContent = text || ""; }
   function friendly(e) {
@@ -270,7 +271,7 @@
   function refreshLive() {
     if (!isLive() || !live.user) return Promise.resolve();
     var user = live.user;
-    var wu = window.ethereum ? HLX.walletUsdc(window.ethereum, user).catch(function () { return null; }) : Promise.resolve(null);
+    var wu = eth() ? HLX.walletUsdc(eth(), user).catch(function () { return null; }) : Promise.resolve(null);
     return Promise.all([HLX.account(user), HLX.openOrders(user).catch(function () { return []; }), HLX.meta(), wu]).then(function (r) {
       if (live.user !== user) return;
       live.walletUsdc = r[3];
@@ -293,11 +294,12 @@
     var main = g("lvMain"), tag = g("lvTag"), text = g("lvText");
     g("lvOff").hidden = !live.agent;
     main.hidden = !!live.agent;
-    if (!live.user) { tag.textContent = "Off"; main.textContent = "Connect wallet"; text.textContent = "Connect the wallet that holds your Hyperliquid account. You will sign a message to prove it is yours."; }
-    else if (!live.agent) { tag.textContent = "Wallet connected"; main.textContent = "Turn on live trading"; text.textContent = "Wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " is connected. Turn on live trading to let this tab send the orders you approve."; }
+    if (!live.user) { tag.textContent = "Off"; main.textContent = "Sign in"; text.textContent = (window.TesseraAuth && window.TesseraAuth.user()) ? "You are signed in, but your wallet is not ready in this browser yet. Wait a few seconds, or sign out and sign in again." : "Sign in with email, Google or your own wallet. Live trading uses the Hyperliquid account of the wallet you sign in with."; }
+    else if (!live.agent) { tag.textContent = "Signed in"; main.textContent = "Turn on live trading"; text.textContent = "Wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " is ready. Turn on live trading to let this tab send the orders you approve."; }
     else { tag.textContent = HLX.TESTNET ? "On · testnet" : "On · real funds"; text.textContent = "Live trading is on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ". Start the autopilot to get proposals."; }
     tag.className = "dk-tag" + (live.agent ? " ap-on" : "");
     g("lvFunds").hidden = !live.user;
+    g("lvAddr").textContent = live.user || "";
     g("lvWalletUsdc").textContent = live.walletUsdc == null ? "switch to Arbitrum to see" : money(live.walletUsdc);
     g("lvHlUsdc").textContent = live.acct ? money(live.acct.free) + " free" : "—";
   }
@@ -321,13 +323,13 @@
   }
   function fundsBusy(on) { moving = on; g("lvDeposit").disabled = on; g("lvWithdraw").disabled = on; g("lvAmt").disabled = on; }
   function doDeposit() {
-    if (moving || working || !live.user || !window.ethereum) return;
+    if (moving || working || !live.user || !eth()) return;
     var text = g("lvAmt").value.trim(), n = parseFloat(text.replace(",", "."));
     if (!(n >= HLX.MIN_DEPOSIT)) { fundMsg("Enter at least " + HLX.MIN_DEPOSIT + " USDC. Hyperliquid does not credit smaller deposits and they are lost."); return; }
     if (!armed(g("lvDeposit"), "Deposit", "Send " + text + " USDC from your wallet on Arbitrum to Hyperliquid's bridge (" + HLX.BRIDGE.slice(0, 8) + "…)? Press Confirm, then approve it in your wallet.")) return;
     var before = live.acct ? live.acct.free : 0;
     fundsBusy(true);
-    HLX.deposit(window.ethereum, live.user, text, fundMsg).then(function (res) {
+    HLX.deposit(eth(), live.user, text, fundMsg).then(function (res) {
       log("info", "Deposit sent: " + money(res.amount) + " USDC to Hyperliquid (transaction " + res.hash.slice(0, 10) + "…).");
       fundMsg("Confirmed on Arbitrum. Waiting for Hyperliquid to credit it…");
       return settle(before, function (v) { return v > before + res.amount * 0.5; }, 24).then(function (ok) {
@@ -338,13 +340,13 @@
     }).catch(function (e) { fundMsg("Deposit not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
   }
   function doWithdraw() {
-    if (moving || working || !live.user || !window.ethereum) return;
+    if (moving || working || !live.user || !eth()) return;
     var text = g("lvAmt").value.trim(), n = parseFloat(text.replace(",", ".")), free = live.acct ? live.acct.free : 0;
     if (!(n >= 2)) { fundMsg("Enter at least 2 USDC."); return; }
     if (n > free) { fundMsg("You can withdraw up to " + money(free) + " right now. Margin in open positions cannot be withdrawn."); return; }
     if (!armed(g("lvWithdraw"), "Withdraw", "Withdraw " + text + " USDC from Hyperliquid to your own wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " on Arbitrum? Hyperliquid takes its fee out of this amount. Press Confirm, then sign in your wallet.")) return;
     fundsBusy(true); fundMsg("Sign the withdrawal in your wallet…");
-    HLX.withdraw(window.ethereum, live.user, text).then(function (res) {
+    HLX.withdraw(eth(), live.user, text).then(function (res) {
       log("info", "Withdrawal requested: " + money(res.amount) + " USDC to your wallet on Arbitrum.");
       fundMsg("Hyperliquid accepted the withdrawal. The USDC should reach your wallet on Arbitrum in a few minutes.");
       g("lvAmt").value = "";
@@ -353,9 +355,9 @@
   }
   function liveMain() {
     if (!live.user) { if (window.TesseraAuth) window.TesseraAuth.open(); return; }
-    if (!window.ethereum) { lvMsg("No wallet found in this browser."); return; }
+    if (!eth()) { lvMsg("Your wallet is not ready. Sign out and sign in again."); return; }
     var b = g("lvMain"); b.disabled = true; lvMsg("Approve the trading key in your wallet…");
-    HLX.approveAgent(window.ethereum, live.user).then(function (agent) {
+    HLX.approveAgent(eth(), live.user).then(function (agent) {
       live.agent = agent; lvMsg("");
       log("info", "Live trading turned on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ".");
     }).catch(function (e) { lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
