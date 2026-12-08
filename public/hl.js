@@ -240,7 +240,10 @@
     if (priv === 0n || priv >= N) return approveAgent(ethereum, user);
     var agent = addressOf(priv), nonce = Date.now(), chain = TESTNET ? "Testnet" : "Mainnet", chainId;
     return ethereum.request({ method: "eth_chainId" }).then(function (id) {
-      chainId = "0x" + parseInt(id, 16).toString(16);
+      // wallets answer with "0xa4b1", "42161" or a plain number
+      var n = typeof id === "number" ? id : /^0x/i.test(String(id)) ? parseInt(id, 16) : parseInt(id, 10);
+      if (!(n > 0)) throw new Error("The wallet did not report its network");
+      chainId = "0x" + n.toString(16);
       var typed = {
         domain: { name: "HyperliquidSignTransaction", version: "1", chainId: parseInt(chainId, 16), verifyingContract: "0x0000000000000000000000000000000000000000" },
         types: {

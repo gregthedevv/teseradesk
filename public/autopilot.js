@@ -253,7 +253,13 @@
   function friendly(e) {
     var m = String((e && e.message) || e || "");
     if (e && e.code === 4001) return "You cancelled in the wallet. Nothing was changed.";
-    if (/must deposit/i.test(m)) return "This wallet has no account on Hyperliquid yet. Deposit USDC on Hyperliquid first, then try again.";
+    if (/must deposit/i.test(m)) {
+      // Hyperliquid names the address it read from the signature. If that is not this wallet, the signature did not match.
+      var seen = (m.match(/0x[0-9a-fA-F]{40}/) || [])[0];
+      if (seen && live.user && seen.toLowerCase() !== live.user)
+        return "Hyperliquid could not match the signature to your wallet (it read " + seen.slice(0, 8) + "…, your wallet is " + live.user.slice(0, 8) + "…). Try another wallet app, or tell the site owner.";
+      return "Hyperliquid has no funded account for this wallet (" + (live.user || "").slice(0, 6) + "…" + (live.user || "").slice(-4) + "). Deposit USDC on Hyperliquid with this same wallet, then try again.";
+    }
     if (/does not exist/i.test(m)) return "Hyperliquid no longer accepts this tab's trading key. Turn live trading on again.";
     if (/minimum value/i.test(m)) return "Hyperliquid refused: an order must be worth at least $10.";
     if (/insufficient margin|not enough margin/i.test(m)) return "Hyperliquid refused: not enough free margin for this order.";
