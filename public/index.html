@@ -89,6 +89,40 @@
 
   </div>
 
+  <section class="sec od" id="agents">
+    <div class="od-stream">
+      <canvas id="odFlow" aria-label="Animated stream of particles from six agent lanes merging into one decision line"></canvas>
+      <p class="od-label"><span class="dot" aria-hidden="true"></span>Concept &middot; simulated data</p>
+      <div class="od-tag" id="odTag1" style="right:8%;top:34%">NRO/HYPE &middot; BUY &middot; 0.91</div>
+      <div class="od-tag od-s" id="odTag2" style="right:24%;top:62%">MONTRABOT/HYPE &middot; SELL &middot; 0.84</div>
+      <div class="od-note"><b id="odNoteT">Each role stays on screen</b><span id="odNoteS">You see who proposed, who checked and who sent.</span></div>
+    </div>
+    <div class="wrap">
+      <div class="od-grid">
+        <div class="od-stats">
+          <div class="od-panel od-stat"><h3>Decisions today</h3><b id="odDec"></b><small>across 4 Elysium tokens</small></div>
+          <div class="od-panel od-stat"><h3>Agreement</h3><b id="odAgr"></b><small>agents on the same side</small></div>
+          <div class="od-panel od-stat"><h3>Median latency</h3><b id="odLat"></b><small>signal to order</small></div>
+          <div class="od-panel od-stat"><h3>Sent to a human</h3><b id="odHum"></b><small>confidence under 0.80</small></div>
+        </div>
+        <section class="od-panel">
+          <h3>Agent roster</h3>
+          <ul class="od-roster" id="odRoster"></ul>
+        </section>
+        <section class="od-panel">
+          <h3>Conviction by token</h3>
+          <div class="od-heat" id="odHeat" role="img" aria-label="Grid of agent conviction per Elysium token, striped for sell, solid white for buy"></div>
+          <div class="od-legend"><span>Sell</span><i></i><span>Buy</span></div>
+        </section>
+        <section class="od-panel od-log">
+          <h3>Decision log</h3>
+          <pre id="odLog" aria-live="off"></pre>
+        </section>
+      </div>
+      <p class="od-foot">Concept section. Tokens, prices and results shown here are generated in your browser and are not real trading data.</p>
+    </div>
+  </section>
+
   <section class="sec" id="desk">
     <div class="wrap get">
       <div class="get-copy">
