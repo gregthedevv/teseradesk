@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Tessera Desk — Your Trading Desk On Autopilot</title>
-  <meta name="description" content="Tessera Desk is an AI trading agent for long and short positions on Elysium, running inside the limits you set." />
+  <meta name="description" content="Tessera Desk: go long or short on the Elysium majors in paper mode with live prices, with an AI agent on call." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tessera Desk" />
   <meta property="og:title" content="Tessera Desk — Your Trading Desk On Autopilot" />
-  <meta property="og:description" content="An AI trading agent for long and short positions on Elysium, running inside the limits you set." />
+  <meta property="og:description" content="Go long or short on the Elysium majors in paper mode with live prices, with an AI agent on call." />
   <meta property="og:image" content="https://teseradesk-git-main-kira-os1.vercel.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -29,6 +29,7 @@
       function fit() {
         var w = window.innerWidth, h = window.innerHeight;
         var tall = w > 720 && h > w * 1.15;
+        d.classList.add("js");
         d.classList.toggle("tall", tall);
         d.style.setProperty("--z", tall ? (w / 390).toFixed(4) : "1");
       }
@@ -38,6 +39,7 @@
   </script>
 </head>
 <body>
+  <div class="site">
   <div class="stage">
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="portrait" aria-hidden="true"><img src="assets/portrait.jpg" alt="" width="736" height="736" /></div>
@@ -50,7 +52,7 @@
       <nav class="nav" aria-label="Primary">
         <a class="nav-link is-active" href="/" aria-current="page">Home</a>
         <a class="nav-link" href="/app#home">Desk</a>
-        <a class="nav-link" href="/app#agent">Agent</a>
+        <a class="nav-link" href="#agent">Agent</a>
         <a class="nav-link" href="/app#docs">Docs</a>
       </nav>
 
@@ -69,8 +71,8 @@
         </h1>
 
         <p class="subhead anim" style="--d: 0.28s">
-          The market is a mosaic. Tessera reads it, then trades long or short
-          on Elysium inside the limits you set.
+          Go long or short on the Elysium majors in paper mode with live
+          prices, with an AI agent on call for every question.
         </p>
 
         <div class="chart-box anim" style="--d: 0.36s">
@@ -97,7 +99,7 @@
 
       <div class="hud hud-card anim" style="--d: 0.7s">
         <p class="hud-card-top"><span class="dot" aria-hidden="true"></span>Agent</p>
-        <p class="hud-card-text">Reads the market.<br />Trades inside your limits.</p>
+        <p class="hud-card-text">Answers market questions.<br />You place the trades.</p>
         <span class="hud-ticks" aria-hidden="true"></span>
       </div>
 
@@ -108,11 +110,89 @@
 
     <footer class="bar">
       <span class="bar-left"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span>
-      <span class="bar-mid">Trading involves risk</span>
+      <a class="bar-mid" href="#desk">Scroll to explore</a>
       <span class="bar-right">Elysium</span>
     </footer>
   </div>
 
+  </div>
+
+  <section class="sec" id="desk">
+    <div class="wrap">
+      <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>The desk</p>
+      <h2 class="sec-title rv">Long or short<br /><em>the Elysium majors.</em></h2>
+      <p class="sec-lead rv">One screen for HYPE, UBTC, UETH and USOL perps, priced live from Hyperliquid.</p>
+      <div class="cards">
+        <article class="card rv"><span class="card-no">01</span><h3>Both directions</h3><p>Open a long or a short, pick your margin and leverage, and see size, entry and estimated liquidation before you commit.</p></article>
+        <article class="card rv"><span class="card-no">02</span><h3>Paper mode, live prices</h3><p>The desk runs on a paper balance. Practise against real market prices without putting funds at risk.</p></article>
+        <article class="card rv"><span class="card-no">03</span><h3>Plan the exit</h3><p>Set a take profit and a stop loss on each position, then track everything under Positions.</p></article>
+      </div>
+      <a class="cta rv" href="/app#home">Open the desk
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec" id="agent">
+    <div class="wrap">
+      <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>The agent</p>
+      <h2 class="sec-title rv">Four jobs,<br /><em>one agent.</em></h2>
+      <p class="sec-lead rv">Powered by Claude. Ask it on the site or tag @askinkbot on X in plain language.</p>
+      <div class="cards cards-4">
+        <article class="card rv"><span class="card-no">01</span><h3>Command</h3><p>Tag @askinkbot on X with a name and ticker. That post is the brief.</p></article>
+        <article class="card rv"><span class="card-no">02</span><h3>Deploy</h3><p>The agent launches the token on Montra with its own Uniswap v4 pool, tradable from the first block.</p></article>
+        <article class="card rv"><span class="card-no">03</span><h3>Watch</h3><p>It tracks every Montra token on Elysium: new, trending, top, gainers and most traded.</p></article>
+        <article class="card rv"><span class="card-no">04</span><h3>Trade</h3><p>Buy and sell any Montra token on its token page, from your browser wallet or your agent wallet.</p></article>
+      </div>
+      <p class="note rv">The agent cannot trade, withdraw or move funds on its own. Those stay with you.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>How it works</p>
+      <h2 class="sec-title rv">From command<br /><em>to market.</em></h2>
+      <ol class="steps">
+        <li class="rv"><span class="card-no">01</span><div><h3>Connect X</h3><p>The agent gets an Elysium wallet tied to your X account. Add a little HYPE for the launch fee and gas.</p></div></li>
+        <li class="rv"><span class="card-no">02</span><div><h3>Brief the agent</h3><p>Post the token name and ticker with an image for the logo. The agent launches it on Montra and replies with the contract address.</p></div></li>
+        <li class="rv"><span class="card-no">03</span><div><h3>Get discovered</h3><p>New tokens appear under New. As trading picks up they show in Trending, Gainers, Most traded and Top.</p></div></li>
+        <li class="rv"><span class="card-no">04</span><div><h3>Trade</h3><p>Anyone can trade the token on Montra, from this site or from Montra itself.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>FAQ</p>
+      <h2 class="sec-title rv">Questions,<br /><em>answered.</em></h2>
+      <div class="faq">
+        <details class="rv"><summary>Is the desk trading real money?</summary><p>No. The desk runs in paper mode: prices are live, the balance is not real.</p></details>
+        <details class="rv"><summary>What exactly does the agent do?</summary><p>It looks up Montra tokens, lists what is trending, checks your wallet balance and explains how things work. It launches a token from your agent wallet only when you clearly ask with a name and ticker.</p></details>
+        <details class="rv"><summary>Can the agent trade for me?</summary><p>No. It cannot trade, withdraw or move funds. Those stay with you.</p></details>
+        <details class="rv"><summary>Is Tessera affiliated with Montra or Kinetiq?</summary><p>No. Tessera is an independent interface that uses Montra's public contracts and public market data.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-end">
+    <div class="wrap">
+      <h2 class="sec-title rv">Take a seat<br /><em>at the desk.</em></h2>
+      <div class="cta-row rv">
+        <a class="cta" href="/app#home">Launch Desk
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <a class="text-link" href="/app#swap">Trade tokens</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="wordmark">TESSERA DESK</span>
+      <span class="foot-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app#docs">Docs</a></span>
+      <p class="foot-note">Trading involves risk. Nothing on this site is financial advice.</p>
+    </div>
+  </footer>
   </div>
 
   <div class="overlay" hidden></div>

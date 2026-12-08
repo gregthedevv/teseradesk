@@ -100,6 +100,24 @@
     if (!phone && isOpen()) setMenu(false);
   });
 
+  /* ---------- Reveal sections on scroll ---------- */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll(".rv"));
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var revealer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          revealer.unobserve(entry.target);
+          entry.target.classList.add("in");
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    revealEls.forEach(function (el) { revealer.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("in"); });
+  }
+
   /* ---------- Hero chart clip ---------- */
   var clip = document.querySelector(".hero-video");
   if (clip) {
