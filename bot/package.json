@@ -1,0 +1,15 @@
+{
+  "name": "hyperpad-bot",
+  "private": true,
+  "type": "module",
+  "description": "Inkbot AI agent on X: ask about Elysium tokens in plain language or launch a Montra token from your Inkbot wallet",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "viem": "^2.49.3"
+  }
+}

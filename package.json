@@ -1,0 +1,16 @@
+{
+  "name": "inkbot-website",
+  "version": "1.0.0",
+  "description": "Inkbot \u2014 AI agent on Elysium that launches tokens on Montra and tracks every launch",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "viem": "^2.49.3"
+  }
+}
