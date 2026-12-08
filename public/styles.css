@@ -968,7 +968,8 @@ body.menu-open {
   min-width: 0;
 }
 
-.inv-copy .cta {
+.inv-copy .cta-row {
+  flex-wrap: wrap;
   margin-top: 28px;
 }
 
