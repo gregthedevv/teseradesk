@@ -144,7 +144,7 @@
 }
 
 .dk-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -344,8 +344,8 @@
 }
 
 .dk-seg button {
-  min-width: 44px;
-  min-height: 34px;
+  min-width: 48px;
+  min-height: 44px;
   background: transparent;
   font-size: 11px;
   letter-spacing: 0.08em;

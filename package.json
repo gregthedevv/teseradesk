@@ -1,7 +1,7 @@
 {
-  "name": "inkbot-website",
+  "name": "tessera-desk",
   "version": "1.0.0",
-  "description": "Inkbot \u2014 AI agent on Elysium that launches tokens on Montra and tracks every launch",
+  "description": "Tessera Desk: one AI agent that trades perps on autopilot in paper mode and helps you write code",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -9,8 +9,5 @@
   },
   "engines": {
     "node": ">=18"
-  },
-  "dependencies": {
-    "viem": "^2.49.3"
   }
 }

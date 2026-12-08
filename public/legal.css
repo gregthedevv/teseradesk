@@ -74,3 +74,20 @@
   border-radius: 10px;
   background: rgba(8, 8, 8, 0.8);
 }
+
+/* 404 */
+.nf {
+  min-height: 52vh;
+}
+
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 32px !important;
+}
+
+.nf-links a {
+  text-decoration: none;
+}

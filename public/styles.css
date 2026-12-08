@@ -1,11 +1,3 @@
-@font-face {
-  font-family: "Geist Pixel Circle";
-  src: url("fonts/GeistPixel-Circle.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --bg: #000000;
   --text: #ffffff;
@@ -16,7 +8,7 @@
   --nav-text: #2e2e2e;
   --pill-dark: #28282a;
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-display: "BubbledotICG-FinePos", "Geist Pixel Circle", monospace;
+  --font-display: "BubbledotICG-FinePos", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad-x: clamp(26px, 3.8vw, 54px);
   --pad-y: clamp(22px, 3.4vh, 34px);
@@ -514,42 +506,6 @@ body.menu-open {
   color: var(--soft);
 }
 
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: clamp(28px, 4vw, 48px);
-}
-
-.card {
-  flex: 1 1 260px;
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.cards-4 .card {
-  flex-basis: 220px;
-}
-
-.card-no {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 18px;
-  color: #8f8f8f;
-}
-
-.card h3,
-.steps h3 {
-  margin: 14px 0 8px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-
 .card p,
 .steps p,
 .faq p {
@@ -577,66 +533,6 @@ body.menu-open {
 .od {
   padding-top: clamp(48px, 6vw, 80px);
   --od-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-}
-
-.od-stream {
-  position: relative;
-  height: min(120vw, 520px);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-  background: radial-gradient(120% 90% at 85% 50%, #161616 0, #000 60%);
-}
-
-.od-stream canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.od-tag {
-  position: absolute;
-  padding: 4px 8px;
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid #fff;
-  border-radius: 3px;
-  background: rgba(8, 8, 8, 0.9);
-  font: 11px/1.5 var(--od-mono);
-  color: #fff;
-  white-space: nowrap;
-  transition: top 0.6s var(--ease);
-}
-
-.od-tag.od-s {
-  border-left-color: #777;
-  color: var(--soft);
-}
-
-.od-note {
-  position: absolute;
-  right: var(--pad-x);
-  bottom: 16px;
-  max-width: 250px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: rgba(8, 8, 8, 0.94);
-}
-
-.od-note b {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fff;
-}
-
-.od-note span {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--soft);
 }
 
 .od-grid {
@@ -815,8 +711,6 @@ body.menu-open {
 .od-log .od-t { color: #6f6f6f; }
 .od-log .od-r { color: #fff; font-weight: 600; }
 .od-log .od-l { color: #fff; }
-.od-log .od-sh { color: #9a9a9a; text-decoration: underline; }
-
 .od-foot {
   margin: 16px 0 0;
   font-size: 12.5px;
@@ -833,9 +727,6 @@ body.menu-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .od-note {
-    max-width: 210px;
-  }
 }
 
 /* --- What you get: rows + tilted tablet --- */
@@ -1215,34 +1106,6 @@ body.menu-open {
 .toc-body p {
   margin: 12px 0 0;
   color: #fff;
-}
-
-.steps {
-  margin: clamp(28px, 4vw, 48px) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.steps li {
-  display: flex;
-  gap: clamp(18px, 4vw, 56px);
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.steps .card-no {
-  flex: none;
-  width: 34px;
-  padding-top: 2px;
-}
-
-.steps h3 {
-  margin-top: 0;
-}
-
-.steps p {
-  max-width: 560px;
 }
 
 .faq {

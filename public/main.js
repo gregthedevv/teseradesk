@@ -4,61 +4,6 @@
   var reduceMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Count-up stats ---------- */
-  var values = Array.prototype.slice.call(document.querySelectorAll(".stat-value[data-target]"));
-
-  function format(el, n) {
-    var decimals = parseInt(el.dataset.decimals || "0", 10);
-    return n.toFixed(decimals) + (el.dataset.suffix || "");
-  }
-
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  function countUp(el, i) {
-    var target = parseFloat(el.dataset.target);
-    if (reduceMotion) {
-      el.textContent = format(el, target);
-      return;
-    }
-    var duration = 1500 + i * 80;
-    var offset = 480 + i * 90;
-
-    setTimeout(function () {
-      var start = null;
-      function frame(now) {
-        if (start === null) start = now;
-        var t = Math.min((now - start) / duration, 1);
-        el.textContent = format(el, target * easeOutCubic(t));
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          el.textContent = format(el, target);
-        }
-      }
-      requestAnimationFrame(frame);
-    }, offset);
-  }
-
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          observer.unobserve(entry.target);
-          countUp(entry.target, values.indexOf(entry.target));
-        });
-      },
-      { threshold: 0.25 }
-    );
-    values.forEach(function (el) {
-      observer.observe(el);
-    });
-  } else {
-    values.forEach(countUp);
-  }
-
   /* ---------- Mobile menu ---------- */
   var burger = document.querySelector(".burger");
   var overlay = document.querySelector(".overlay");
