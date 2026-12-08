@@ -1,6 +1,6 @@
 /* Tessera Desk — sign in with Google or connect a wallet.
    The signed-in state lives in this browser only (localStorage). The server keeps no user records.
-   A connected wallet is only used to show the address: this site never asks it to sign or send anything. */
+   A wallet connects only when you press Connect wallet and sign a message; it is never connected on page load. */
 (function () {
   "use strict";
 
@@ -10,18 +10,24 @@
   var gsiLoading = null; // Promise while the Google script loads
   var modal = null, lastFocus = null;
 
+  // Google sign-in is remembered in this browser. A wallet is only remembered for the current tab:
+  // open the site again and the wallet is not connected until you connect and sign again.
   function load() {
     try {
+      var w = JSON.parse(sessionStorage.getItem(KEY));
+      if (w && w.type === "wallet") return w;
+    } catch (e) {}
+    try {
       var u = JSON.parse(localStorage.getItem(KEY));
-      if (u && (u.type === "google" || u.type === "wallet")) return u;
+      if (u && u.type === "google") return u;
     } catch (e) {}
     return null;
   }
   function save() {
-    try {
-      if (user) localStorage.setItem(KEY, JSON.stringify(user));
-      else localStorage.removeItem(KEY);
-    } catch (e) {}
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    if (!user) return;
+    try { (user.type === "wallet" ? sessionStorage : localStorage).setItem(KEY, JSON.stringify(user)); } catch (e) {}
   }
   function short(addr) { return addr.slice(0, 6) + "…" + addr.slice(-4); }
   function label() {
@@ -139,7 +145,7 @@
       help.appendChild(a);
       body.appendChild(help);
     }
-    body.appendChild(el("p", "au-note", "Trading here is paper only. Connecting a wallet just shows your address: the site never asks it to sign or send anything"));
+    body.appendChild(el("p", "au-note", "You will be asked to sign a message to prove the wallet is yours. It is not a transaction and costs nothing. The wallet is never connected automatically"));
   }
 
   /* ---------- Google ---------- */
@@ -203,22 +209,40 @@
     if (!window.ethereum) { msg("No wallet found in this browser", true); return; }
     btn.disabled = true;
     msg("Approve the connection in your wallet…");
+    var addr, text;
     window.ethereum.request({ method: "eth_requestAccounts" }).then(function (accts) {
-      var a = accts && accts[0];
-      if (!/^0x[0-9a-fA-F]{40}$/.test(a || "")) throw new Error("none");
-      user = { type: "wallet", address: a };
+      addr = accts && accts[0];
+      if (!/^0x[0-9a-fA-F]{40}$/.test(addr || "")) throw new Error("none");
+      text = location.host + " wants you to sign in with your wallet\n\nAddress: " + addr + "\nTime: " + new Date().toISOString() +
+        "\n\nSigning only proves you own this wallet. It does not send a transaction and costs nothing";
+      msg("Sign the message in your wallet to finish…");
+      return window.ethereum.request({ method: "personal_sign", params: [toHex(text), addr] });
+    }).then(function (sig) {
+      msg("Checking the signature…");
+      return fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: addr, message: text, signature: sig }) });
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok || !j.user) throw { server: true }; return j; });
+    }).then(function () {
+      user = { type: "wallet", address: addr };
       save(); paint(); render();
     }).catch(function (e) {
       btn.disabled = false;
-      msg(e && e.code === 4001 ? "Connection cancelled" : e && e.code === -32002 ? "A request is already open in your wallet" : "Could not connect the wallet", true);
+      msg(e && e.code === 4001 ? "Cancelled. The wallet is not connected" : e && e.code === -32002 ? "A request is already open in your wallet" :
+        e && e.server ? "The signature could not be verified. The wallet is not connected" : "Could not connect the wallet", true);
     });
+  }
+  function toHex(text) {
+    var bytes = new TextEncoder().encode(text), out = "0x";
+    for (var i = 0; i < bytes.length; i++) out += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+    return out;
   }
   function watchWallet() {
     if (!window.ethereum || !window.ethereum.on) return;
     window.ethereum.on("accountsChanged", function (accts) {
       if (!user || user.type !== "wallet") return;
-      if (accts && /^0x[0-9a-fA-F]{40}$/.test(accts[0] || "")) user.address = accts[0];
-      else user = null;
+      // a different account has not signed anything, so it is not signed in
+      if (!accts || !accts[0] || accts[0].toLowerCase() !== user.address.toLowerCase()) user = null;
       save(); paint();
       if (modal && !modal.hidden) render();
     });
@@ -238,7 +262,7 @@
     if (b) { e.preventDefault(); open(); }
   });
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY) { user = load(); paint(); if (modal && !modal.hidden) render(); }
+    if (e.key === KEY && (!user || user.type !== "wallet")) { user = load(); paint(); if (modal && !modal.hidden) render(); }
   });
   paint();
   watchWallet();
