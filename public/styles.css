@@ -687,6 +687,291 @@ body.menu-open {
   color: #fff;
 }
 
+/* --- What you get: rows + tilted tablet --- */
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.get-copy,
+.get-side {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 104px;
+  padding: 20px 26px 20px 34px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+
+.row svg {
+  flex: none;
+}
+
+.row h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row p {
+  max-width: 340px;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+.row-solid {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.row-solid p {
+  color: #2b2b2b;
+}
+
+.tablet-wrap {
+  display: grid;
+  place-items: center;
+  padding: 10px 0 34px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.2), transparent 62%);
+  perspective: 1100px;
+}
+
+.tablet {
+  width: min(78%, 400px);
+  aspect-ratio: 4 / 3;
+  padding: 12px;
+  border: 2px solid #9a9a9a;
+  border-radius: 22px;
+  background: #050505;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 0 6px #1b1b1b;
+  transform: rotateX(16deg) rotateY(-22deg) rotateZ(7deg);
+}
+
+.tablet .clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+/* --- Who is it for: ribbon + three cards --- */
+.sec-who {
+  position: relative;
+  overflow: hidden;
+}
+
+.ribbon {
+  position: absolute;
+  left: 0;
+  top: 18%;
+  width: 100%;
+  height: 78%;
+  pointer-events: none;
+}
+
+.sec-who .wrap {
+  position: relative;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+.who-card {
+  flex: 1 1 250px;
+  min-width: 0;
+  padding: 28px 28px 34px;
+  border-radius: 6px;
+  background: rgba(14, 14, 14, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.pips {
+  display: flex;
+  gap: 8px;
+}
+
+.pips i {
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.who-card h3 {
+  margin: 22px 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.who-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+/* --- What's inside: tilted panel + numbered list --- */
+.inside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px clamp(28px, 6vw, 90px);
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.panel-wrap {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2), transparent 60%);
+  perspective: 1100px;
+}
+
+.panel {
+  position: relative;
+  width: min(70%, 300px);
+  aspect-ratio: 3 / 4;
+  border: 2px solid #9a9a9a;
+  border-radius: 22px;
+  background: #0a0a0a;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 0 6px #1b1b1b;
+  transform: rotateX(18deg) rotateY(24deg) rotateZ(-10deg);
+}
+
+.ring {
+  position: absolute;
+  left: 12%;
+  top: 9%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#fff 0 38%, #6f6f6f 38% 70%, #2c2c2c 70%);
+  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 48%);
+  mask-image: radial-gradient(circle, transparent 46%, #000 48%);
+}
+
+.lines {
+  position: absolute;
+  inset: 34% 12% 10%;
+  background: repeating-linear-gradient(rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 16px);
+  -webkit-mask-image: linear-gradient(90deg, #000 22%, transparent 26%, transparent 34%, #000 38%, #000 60%, transparent 64%, transparent 72%, #000 76%);
+  mask-image: linear-gradient(90deg, #000 22%, transparent 26%, transparent 34%, #000 38%, #000 60%, transparent 64%, transparent 72%, #000 76%);
+}
+
+.toc {
+  flex: 1 1 380px;
+  min-width: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.toc details {
+  border-bottom: 1px solid var(--line);
+}
+
+.toc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+}
+
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc summary b {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.toc details[open] summary b {
+  color: #fff;
+}
+
+.toc-body {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.toc-body h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.toc-body ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.toc-body li,
+.toc-body p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--soft);
+}
+
+.toc-body p {
+  margin: 12px 0 0;
+  color: #fff;
+}
+
+html.tall .row {
+  min-height: 0;
+  padding: 18px 18px 18px 20px;
+}
+
+html.tall .who-card {
+  padding: 22px;
+}
+
 .steps {
   margin: clamp(28px, 4vw, 48px) 0 0;
   padding: 0;
@@ -842,7 +1127,10 @@ html.tall .sec-lead {
 
 html.tall .cards,
 html.tall .steps,
-html.tall .faq {
+html.tall .faq,
+html.tall .rows,
+html.tall .who,
+html.tall .inside {
   margin-top: 28px;
 }
 

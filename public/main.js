@@ -118,19 +118,18 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---------- Hero chart clip ---------- */
-  var clip = document.querySelector(".hero-video");
-  if (clip) {
+  /* ---------- Chart clips ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".hero-video, .clip"), function (clip) {
     if (reduceMotion) {
       clip.removeAttribute("autoplay");
       clip.pause();
-    } else {
-      var started = clip.play();
-      if (started && typeof started.catch === "function") {
-        started.catch(function () {
-          document.addEventListener("pointerdown", function () { clip.play().catch(function () {}); }, { once: true });
-        });
-      }
+      return;
     }
-  }
+    var started = clip.play();
+    if (started && typeof started.catch === "function") {
+      started.catch(function () {
+        document.addEventListener("pointerdown", function () { clip.play().catch(function () {}); }, { once: true });
+      });
+    }
+  });
 })();
