@@ -1350,6 +1350,39 @@ body.menu-open {
   color: #fff;
 }
 
+.foot-social {
+  display: flex;
+  gap: 10px;
+}
+
+.soc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 18px;
+  color: #fff;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+a.soc:hover {
+  background: #fff;
+  color: #000;
+}
+
+a.soc:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.soc-off {
+  border-style: dashed;
+  color: #6f6f6f;
+  cursor: default;
+}
+
 .foot-note {
   flex: 1 1 100%;
   margin: 0;
