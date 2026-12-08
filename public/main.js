@@ -303,4 +303,61 @@
     every(note, 4200); every(tagMove, 2600);
     requestAnimationFrame(loop);
   })();
+
+  /* ---------- Decision log section ----------
+     Shows your own autopilot log from this browser when there is one; otherwise the example
+     lines already in the page (labelled as an example). Lines are typed out one at a time. */
+  (function () {
+    var ol = document.getElementById("termLog"), label = document.getElementById("termLabel");
+    if (!ol) return;
+    var NAME = { open: "Open", close: "Close", hold: "Hold", stop: "Stop", err: "Skip", info: "Note" };
+    var rows = [];
+    try {
+      var saved = JSON.parse(localStorage.getItem("tessera-autopilot-v1"));
+      var own = (saved && Array.isArray(saved.log) ? saved.log : []).filter(function (e) { return e && NAME[e.kind] && e.text; }).slice(0, 5).reverse();
+      if (own.length >= 2) {
+        rows = own.map(function (e) { return { t: new Date(e.t).toTimeString().slice(0, 5), kind: NAME[e.kind], text: String(e.text) }; });
+        label.textContent = "From your autopilot · this browser";
+      }
+    } catch (e) {}
+    if (!rows.length) {
+      rows = Array.prototype.map.call(ol.children, function (li) {
+        return { t: li.querySelector("time").textContent, kind: li.querySelector("b").textContent, text: li.querySelector("span").textContent };
+      });
+    }
+
+    function line(r, full) {
+      var li = document.createElement("li"), t = document.createElement("time"), b = document.createElement("b"), s = document.createElement("span");
+      t.textContent = r.t; b.textContent = r.kind; if (r.kind === "Open" || r.kind === "Close") b.className = "on";
+      s.textContent = full ? r.text : "";
+      li.appendChild(t); li.appendChild(b); li.appendChild(s);
+      return li;
+    }
+    function all() { ol.textContent = ""; rows.forEach(function (r) { ol.appendChild(line(r, true)); }); }
+
+    all();
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+
+    var timer = 0, playing = false;
+    function play() {
+      if (playing) return; playing = true;
+      ol.textContent = "";
+      var i = 0;
+      (function next() {
+        if (i >= rows.length) { timer = setTimeout(function () { playing = false; play(); }, 5200); return; }
+        var r = rows[i++], li = line(r, false), s = li.lastChild, n = 0;
+        ol.appendChild(li); s.className = "caret";
+        (function type() {
+          n = Math.min(r.text.length, n + 2);
+          s.textContent = r.text.slice(0, n);
+          if (n < r.text.length) timer = setTimeout(type, 18);
+          else { s.className = ""; timer = setTimeout(next, 650); }
+        })();
+      })();
+    }
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) play();
+      else { clearTimeout(timer); playing = false; all(); }
+    }, { threshold: 0.3 }).observe(ol);
+  })();
 })();

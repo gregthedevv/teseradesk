@@ -72,7 +72,6 @@
       <dl class="hud hud-data anim" style="--d: 0.62s">
         <dt>Network</dt><dd>Elysium</dd>
         <dt>Positions</dt><dd>Long / Short</dd>
-        <dt>Runtime</dt><dd>24 / 7</dd>
       </dl>
 
       <div class="hud hud-card anim" style="--d: 0.7s">
@@ -141,6 +140,27 @@
             <svg class="clip" viewBox="0 0 300 225" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 105V130"/><rect x="14" y="115" width="10" height="3" fill="#050505"/><path d="M34 107V127"/><rect x="29" y="117" width="10" height="3" fill="#050505"/><path d="M49 108V146"/><rect x="44" y="117" width="10" height="18" fill="#050505"/><path d="M64 111V143"/><rect x="59" y="116" width="10" height="20" fill="currentColor"/><path d="M79 103V151"/><rect x="74" y="116" width="10" height="24" fill="#050505"/><path d="M94 126V181"/><rect x="89" y="140" width="10" height="27" fill="#050505"/><path d="M109 146V173"/><rect x="104" y="156" width="10" height="11" fill="currentColor"/><path d="M124 147V185"/><rect x="119" y="156" width="10" height="24" fill="#050505"/><path d="M139 174V184"/><rect x="134" y="180" width="10" height="3" fill="currentColor"/><path d="M154 172V192"/><rect x="149" y="180" width="10" height="3" fill="currentColor"/><path d="M169 167V189"/><rect x="164" y="177" width="10" height="3" fill="currentColor"/><path d="M184 157V184"/><rect x="179" y="166" width="10" height="12" fill="currentColor"/><path d="M199 119V178"/><rect x="194" y="133" width="10" height="33" fill="currentColor"/><path d="M214 111V139"/><rect x="209" y="118" width="10" height="15" fill="currentColor"/><path d="M229 113V142"/><rect x="224" y="118" width="10" height="12" fill="#050505"/><path d="M244 117V143"/><rect x="239" y="130" width="10" height="5" fill="#050505"/><path d="M259 92V139"/><rect x="254" y="104" width="10" height="30" fill="currentColor"/><path d="M274 91V130"/><rect x="269" y="104" width="10" height="17" fill="#050505"/><path d="M289 81V126"/><rect x="284" y="89" width="10" height="32" fill="currentColor"/></svg>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-invert" id="log">
+    <div class="wrap inv">
+      <div class="inv-copy">
+        <h2 class="sec-title rv">Every move,<br /><em>explained.</em></h2>
+        <p class="sec-lead rv">The autopilot writes down what it did and why, in plain words, so you can check its thinking instead of trusting it blindly.</p>
+        <a class="cta rv" href="/app">Open the Desk
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+      <div class="term rv">
+        <div class="term-top"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="termLabel">Example &middot; not real trades</span></div>
+        <ol class="term-log" id="termLog" aria-label="Autopilot decision log">
+          <li><time>09:12</time><b>Hold</b><span>Funding is flat and the last closes are moving sideways, so there is no clear reason to act.</span></li>
+          <li><time>09:14</time><b>Open</b><span>Opened long HYPE 3&times; with $100 margin. Stop loss set below the recent low.</span></li>
+          <li><time>09:20</time><b>Hold</b><span>The position is between its stop and its target. Nothing to change.</span></li>
+          <li><time>09:31</time><b>Close</b><span>Closed long HYPE at the take profit.</span></li>
+        </ol>
       </div>
     </div>
   </section>
