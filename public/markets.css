@@ -566,3 +566,17 @@
     transition: none;
   }
 }
+
+/* five nav items on one row on a phone */
+@media (max-width: 480px) {
+  .dk-nav {
+    gap: 4px 14px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dk-nav a {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+}

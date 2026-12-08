@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Docs — Tessera Desk</title>
+  <meta name="description" content="How Tessera Desk works: the autopilot, the coding agent, Markets and the paper account." />
+
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href="https://teseradesk.vercel.app/docs" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="markets.css" />
+  <link rel="stylesheet" href="legal.css" />
+</head>
+<body>
+  <div class="site">
+    <header class="dk-top wrap">
+      <a class="wordmark" href="/" aria-label="Tessera Desk home">TESSERA DESK</a>
+      <nav class="dk-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/app">Desk</a>
+        <a href="/agent">Agent</a>
+        <a href="/markets">Markets</a>
+        <a href="/docs" aria-current="page">Docs</a>
+      </nav>
+    </header>
+
+    <main class="wrap legal">
+      <p class="legal-date">Docs</p>
+      <h1>How Tessera Desk works</h1>
+      <p class="legal-lead">One AI agent with two jobs: it trades perps on autopilot in paper mode, and it helps you write code.</p>
+      <p class="legal-short"><b>Paper mode:</b> every order on this site is simulated against live prices. No funds move, and nothing is sent to an exchange or a blockchain.</p>
+
+      <h2>Desk: the autopilot</h2>
+      <p>On the <a href="/app">Desk</a> you set limits and press Start. From then on the agent runs a check on your schedule (every 1, 2, 5 or 10 minutes):</p>
+      <ul>
+        <li>It is given live prices, funding, open interest and volume, the last six hours of 15-minute closes, and your open paper positions.</li>
+        <li>It returns exactly one decision: <b>open</b> a position, <b>close</b> a position, or <b>hold</b>.</li>
+        <li>The decision and the agent's reason are written to the Decisions log.</li>
+      </ul>
+      <p><b>Your limits</b> are checked in code, on the server and again in the page, before any paper order is placed:</p>
+      <ul>
+        <li>Maximum margin per trade and maximum leverage. A larger request is cut down to your limit.</li>
+        <li>Maximum number of open positions, and one position per market.</li>
+        <li>Allowed markets.</li>
+        <li>A stop loss is required. An order without a valid one is refused.</li>
+        <li>A daily stop: if equity falls by the percentage you set, the autopilot stops for the day.</li>
+      </ul>
+      <p>The autopilot runs only while the Desk page is open and visible. Closing the tab stops it. Open positions stay open.</p>
+
+      <h2>Agent: coding</h2>
+      <p>The <a href="/agent">Agent</a> page is the same AI as a coding assistant. It writes, explains, reviews and debugs code, and puts code in blocks you can copy. It cannot run code, open your files or reach the internet.</p>
+
+      <h2>Markets: trade by hand</h2>
+      <p><a href="/markets">Markets</a> trades the same paper account as the autopilot. Four perps are listed: HYPE, UBTC, UETH and USOL.</p>
+      <ul>
+        <li><b>Ticket:</b> long or short, margin in USDC, leverage from 1&times; to 25&times;, optional take profit and stop loss.</li>
+        <li><b>Fee:</b> 0.045% of position size, charged when a position opens and again when it closes.</li>
+        <li><b>Liquidation:</b> an estimate, set at about 90% of the price move that would use up the margin.</li>
+        <li><b>Take profit, stop loss and liquidation</b> are checked every few seconds against the live mark price, while a Desk or Markets page is open.</li>
+      </ul>
+
+      <h2>The paper account</h2>
+      <p>The account starts at $10,000 USDC. Balance, positions, autopilot limits and the decision log are saved in your browser only. Another browser or device starts a fresh account. "Reset paper account" returns it to $10,000.</p>
+
+      <h2>Where the data comes from</h2>
+      <ul>
+        <li><b>Prices, funding, open interest, volume and charts:</b> Hyperliquid's public API, refreshed every few seconds.</li>
+        <li><b>The agent:</b> an AI model from Anthropic, called from this site's server.</li>
+      </ul>
+
+      <h2>Usage limits</h2>
+      <ul>
+        <li>Questions and coding messages: up to 8 a minute and 80 a day per visitor.</li>
+        <li>Autopilot checks: up to 3 a minute and 400 a day per visitor.</li>
+      </ul>
+
+      <h2>Good to know</h2>
+      <ul>
+        <li>The agent's decisions and answers are made by AI and can be wrong. Paper results do not predict results with real money.</li>
+        <li>Nothing on this site is financial advice.</li>
+        <li>See the <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</li>
+      </ul>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <a class="foot-brand" href="/" aria-label="Tessera Desk home"><img src="assets/logo-mark.png" alt="" width="352" height="352" /><span class="wordmark">TESSERA DESK</span></a>
+        <span class="foot-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span>
+        <p class="foot-note">Trading involves risk. Nothing on this site is financial advice.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
