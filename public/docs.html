@@ -7,7 +7,7 @@
   <meta name="description" content="How Tessera Desk works: the autopilot, the coding agent, Markets and the paper account." />
 
   <meta name="theme-color" content="#000000" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="canonical" href="https://tesseradesk.app/docs" />
@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="markets.css" />
   <link rel="stylesheet" href="legal.css" />
+  <link rel="stylesheet" href="/auth.css" />
 </head>
 <body>
   <div class="site">
@@ -39,6 +40,7 @@
         <a href="/markets">Markets</a>
         <a href="/docs" aria-current="page">Docs</a>
       </nav>
+      <button class="sign-in" type="button" data-sign><span data-sign-label>Sign</span><span class="dot" aria-hidden="true"></span></button>
     </header>
 
     <main class="wrap legal">
@@ -116,5 +118,6 @@
       </div>
     </footer>
   </div>
+  <script src="/auth.js"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@ public/            the website (static HTML, CSS and JS, no build step)
   paper.js                            the paper account shared by Desk and Markets
   docs.html terms.html privacy.html legal.css
 api/desk.js        Vercel function: POST /api/desk
+lib/auth.js        Google sign-in check (GET/POST /api/auth)
 lib/desk-agent.js  the agent: modes "autopilot", "code" and "ask"
 server.js          run everything locally with `npm start`
 ```
@@ -36,6 +37,7 @@ server.js          run everything locally with `npm start`
 | Where | Variable | What it is |
 | --- | --- | --- |
 | Vercel | `ANTHROPIC_API_KEY` | Claude API key. **Required** for the autopilot and the agent |
+| Vercel | `GOOGLE_CLIENT_ID` | Google OAuth Web client ID. Needed for "Continue with Google". Without it that button is shown as not set up |
 | Vercel | `AI_MODEL` | Optional. Defaults to `claude-haiku-5-5` |
 | Vercel | `AGENT_PER_MINUTE`, `AGENT_PER_DAY` | Optional chat limits per visitor. Default 8 and 80 |
 | Vercel | `AUTOPILOT_PER_MINUTE`, `AUTOPILOT_PER_DAY` | Optional autopilot check limits per visitor. Default 3 and 400 |

@@ -7,7 +7,7 @@
   <meta name="description" content="The Tessera agent trades perps on autopilot in paper mode, inside limits you set, with live prices from Hyperliquid." />
 
   <meta name="theme-color" content="#000000" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="canonical" href="https://tesseradesk.app/app" />
@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="markets.css" />
   <link rel="stylesheet" href="chat.css" />
   <link rel="stylesheet" href="autopilot.css" />
+  <link rel="stylesheet" href="/auth.css" />
 </head>
 <body>
   <div class="site">
@@ -40,6 +41,7 @@
         <a href="/markets">Markets</a>
         <a href="/docs">Docs</a>
       </nav>
+      <button class="sign-in" type="button" data-sign><span data-sign-label>Sign</span><span class="dot" aria-hidden="true"></span></button>
     </header>
 
     <main class="wrap dk">
@@ -139,5 +141,6 @@
   <script src="paper.js"></script>
   <script src="chat.js"></script>
   <script src="autopilot.js"></script>
+  <script src="/auth.js"></script>
 </body>
 </html>

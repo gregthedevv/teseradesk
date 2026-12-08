@@ -1,0 +1,254 @@
+/* Sign-in button and dialog — shared by every page */
+
+button.sign-in,
+button.mobile-sign-in {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button.sign-in {
+  background: transparent;
+}
+
+button.mobile-sign-in {
+  border: 0;
+  font-family: var(--font-display);
+}
+
+.sign-in.is-in [data-sign-label],
+.mobile-sign-in.is-in {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.sign-in:focus-visible,
+.mobile-sign-in:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* inner pages: the button sits in the top bar at every width */
+.dk-top .sign-in {
+  display: flex;
+}
+
+@media (max-width: 760px) {
+  .dk-top .sign-in {
+    height: 44px;
+    padding: 0 14px 0 16px;
+    gap: 10px;
+  }
+
+  .dk-top .dk-nav {
+    order: 3;
+  }
+}
+
+html.au-open {
+  overflow: hidden;
+}
+
+.au {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.au[hidden] {
+  display: none;
+}
+
+.au-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.au-box {
+  position: relative;
+  width: min(100%, 380px);
+  max-height: calc(100svh - 40px);
+  overflow-y: auto;
+  padding: 26px 22px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 20px;
+  background: #050505;
+  color: #fff;
+  animation: au-in 0.22s ease both;
+}
+
+@keyframes au-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.au-box h2 {
+  margin: 0 44px 20px 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.au-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.au-x:hover {
+  background: #fff;
+  color: #000;
+}
+
+.au-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.au-btn:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+}
+
+.au-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.au-btn:focus-visible,
+.au-x:focus-visible,
+.au-note a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.au-google {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.au-gslot {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  color-scheme: light;
+}
+
+.au-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.au-or::before,
+.au-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.au-note,
+.au-wait,
+.au-msg {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.au-note a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.au-msg {
+  min-height: 20px;
+  margin-top: 12px;
+  color: #fff;
+}
+
+.au-msg:empty {
+  min-height: 0;
+  margin-top: 0;
+}
+
+.au-msg.is-bad::before {
+  content: "! ";
+}
+
+.au-who {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+}
+
+.au-who b {
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.au-kind {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-box {
+    animation: none;
+  }
+}

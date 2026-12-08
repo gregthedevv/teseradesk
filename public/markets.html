@@ -7,7 +7,7 @@
   <meta name="description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
 
   <meta name="theme-color" content="#000000" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="canonical" href="https://tesseradesk.app/markets" />
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="markets.css" />
+  <link rel="stylesheet" href="/auth.css" />
 </head>
 <body>
   <div class="site">
@@ -38,6 +39,7 @@
         <a href="/markets" aria-current="page">Markets</a>
         <a href="/docs">Docs</a>
       </nav>
+      <button class="sign-in" type="button" data-sign><span data-sign-label>Sign</span><span class="dot" aria-hidden="true"></span></button>
     </header>
 
     <main class="wrap dk">
@@ -137,5 +139,6 @@
   <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
   <script src="paper.js"></script>
   <script src="markets.js"></script>
+  <script src="/auth.js"></script>
 </body>
 </html>
