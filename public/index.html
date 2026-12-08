@@ -25,7 +25,7 @@
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="styles.css" />
-  <script>document.documentElement.classList.add("js");</script>
+  <script src="/boot.js"></script>
   <link rel="stylesheet" href="/auth.css" />
 </head>
 <body>
@@ -75,7 +75,7 @@
       </div>
 
       <dl class="hud hud-data anim" style="--d: 0.62s">
-        <dt>Network</dt><dd>Elysium</dd>
+        <dt>Exchange</dt><dd>Hyperliquid</dd>
         <dt>Positions</dt><dd>Long / Short</dd>
       </dl>
 
@@ -104,7 +104,7 @@
         </section>
         <section class="od-panel">
           <h3>Market heat</h3>
-          <div class="od-heat" id="odHeat" role="img" aria-label="Grid of price change over 10 seconds, 1 minute and 24 hours, plus funding, for each Elysium perp market; solid white for positive, striped for negative"></div>
+          <div class="od-heat" id="odHeat" role="img" aria-label="Grid of price change over 10 seconds, 1 minute and 24 hours, plus funding, for each perp market; solid white for positive, striped for negative"></div>
           <div class="od-legend"><span>Negative</span><i></i><span>Positive</span></div>
         </section>
         <section class="od-panel od-log">
@@ -126,7 +126,7 @@
             <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11h32v22H22l-8 7v-7H8z"/><path d="M16 19h16M16 25h10"/></svg>
           </article>
           <article class="row rv">
-            <div><h3>Perps</h3><p>Go long or short on HYPE, UBTC, UETH and USOL with margin and leverage you choose</p></div>
+            <div><h3>Perps</h3><p>Go long or short on HYPE, BTC, ETH and SOL with margin and leverage you choose</p></div>
             <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34V14M14 14l-6 6M14 14l6 6M34 14v20M34 34l-6-6M34 34l6-6"/></svg>
           </article>
           <article class="row rv">
@@ -227,8 +227,8 @@
           <details class="rv">
             <summary><span>Markets</span><b>[ 03 ]</b></summary>
             <div class="toc-body">
-              <h4>Perps on the Elysium majors</h4>
-              <ul><li>HYPE, UBTC, UETH and USOL</li><li>Mark price, 24h change and funding for each</li><li>Price chart over 1 hour, 1 day or 7 days</li></ul>
+              <h4>Perps on the majors</h4>
+              <ul><li>HYPE, BTC, ETH and SOL</li><li>Mark price, 24h change and funding for each</li><li>Price chart over 1 hour, 1 day or 7 days</li></ul>
             </div>
           </details>
           <details class="rv">
@@ -268,7 +268,7 @@
         <details class="rv"><summary>Does it keep running when I close the page?</summary><p>No. The autopilot runs only while the Desk page is open and visible. Open positions stay open, and their stop loss and take profit are checked again when you return.</p></details>
         <details class="rv"><summary>What does the coding agent do?</summary><p>It writes, explains, reviews and debugs code and gives you snippets to copy. It cannot run code or open your files, and its answers can contain mistakes.</p></details>
         <details class="rv"><summary>Where do the prices come from?</summary><p>Mark price, funding, open interest and volume are read from Hyperliquid's public API and refreshed every few seconds</p></details>
-        <details class="rv"><summary>Do I need a wallet or an account?</summary><p>Not for paper mode: paper trades are kept in this browser only. For Live mode, sign in with email, Google or your own wallet. With email or Google a wallet is made for your account. Live trading then needs USDC deposited to Hyperliquid from that wallet.</p></details>
+        <details class="rv"><summary>Do I need a wallet or an account?</summary><p>Trading by hand in paper mode needs neither. The AI agent (autopilot and coding) needs you to sign in. For Live mode, sign in with email, Google or your own wallet. With email or Google a wallet is made for your account. Live trading then needs USDC deposited to Hyperliquid from that wallet.</p></details>
       </div>
     </div>
   </section>

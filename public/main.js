@@ -62,7 +62,7 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---------- Live markets: Elysium perps, read from Hyperliquid's public info API ----------
+  /* ---------- Live markets: perps, read from Hyperliquid's public info API ----------
      Same source and market list as the desk in /app. Nothing here is generated. */
   (function () {
     var cv = document.getElementById("odFlow");
@@ -73,9 +73,9 @@
     var HL = "https://api.hyperliquid.xyz/info";
     var MARKETS = [
       { coin: "HYPE", sym: "HYPE" },
-      { coin: "BTC", sym: "UBTC" },
-      { coin: "ETH", sym: "UETH" },
-      { coin: "SOL", sym: "USOL" }
+      { coin: "BTC", sym: "BTC" },
+      { coin: "ETH", sym: "ETH" },
+      { coin: "SOL", sym: "SOL" }
     ];
     var ctx = {}, visible = false, loaded = false, feedAt = 0;
 

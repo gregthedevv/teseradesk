@@ -357,6 +357,26 @@
   function walletUsdc(eth, user) {
     return chainNumber(eth).then(function (n) { return n === ARB.id ? usdcOf(eth, user).then(function (u) { return Number(u) / 1e6; }) : null; });
   }
+  // ETH in the wallet on Arbitrum and a generous estimate of what one USDC transfer costs, both in wei.
+  // null when the wallet is on another network or cannot say.
+  function gasInfo(eth, user) {
+    return chainNumber(eth).then(function (n) {
+      if (n !== ARB.id) return null;
+      return Promise.all([
+        eth.request({ method: "eth_getBalance", params: [user, "latest"] }),
+        eth.request({ method: "eth_gasPrice", params: [] })
+      ]).then(function (r) {
+        if (!/^0x[0-9a-fA-F]+$/.test(r[0] || "") || !/^0x[0-9a-fA-F]+$/.test(r[1] || "")) return null;
+        var have = BigInt(r[0]), need = BigInt(r[1]) * 200000n * 2n; // a USDC transfer uses well under 200,000 gas; doubled for price moves
+        return { have: have, need: need, enough: have >= need, haveEth: Number(have) / 1e18, needEth: Number(need) / 1e18 };
+      });
+    }).catch(function () { return null; });
+  }
+  function needGas(eth, user) {
+    return gasInfo(eth, user).then(function (g) {
+      if (g && !g.enough) throw new Error("gas:" + g.needEth.toFixed(6) + ":" + g.haveEth.toFixed(6));
+    });
+  }
   function receipt(eth, hash, ms) {
     var until = Date.now() + ms;
     function tick() {
@@ -375,7 +395,7 @@
     try { amount = usdcUnits(amountText); } catch (e) { return Promise.reject(e); }
     if (amount < BigInt(MIN_DEPOSIT) * 1000000n) return Promise.reject(new Error("The minimum deposit is " + MIN_DEPOSIT + " USDC. Hyperliquid does not credit smaller amounts"));
     user = String(user).toLowerCase();
-    return toArbitrum(eth).then(function () { return usdcOf(eth, user); }).then(function (bal) {
+    return toArbitrum(eth).then(function () { return needGas(eth, user); }).then(function () { return usdcOf(eth, user); }).then(function (bal) {
       if (bal < amount) throw new Error("Your wallet has " + unitsText(bal) + " USDC on Arbitrum, which is less than this deposit");
       step("Confirm the transfer of " + unitsText(amount) + " USDC in your wallet…");
       return eth.request({ method: "eth_sendTransaction", params: [{ from: user, to: ARB.USDC, value: "0x0", data: "0x" + SEL.transfer + pad32(ARB.BRIDGE) + pad32(amount.toString(16)) }] });
@@ -384,6 +404,30 @@
       return receipt(eth, hash, 120000).then(function (r) {
         if (parseInt(r.status, 16) !== 1) throw new Error("The transfer failed on Arbitrum. Your USDC did not move");
         return { hash: hash, amount: Number(amount) / 1e6 };
+      });
+    });
+  }
+  // Send USDC from your wallet to any other address on Arbitrum (for example an exchange deposit address).
+  function sendUsdc(eth, user, to, amountText, step) {
+    step = step || function () {};
+    if (TESTNET) return Promise.reject(new Error("Sending from this page is switched off on testnet"));
+    var amount;
+    try { amount = usdcUnits(amountText); } catch (e) { return Promise.reject(e); }
+    if (!(amount > 0n)) return Promise.reject(new Error("Enter an amount above zero"));
+    to = String(to || "").trim(); user = String(user).toLowerCase();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(to)) return Promise.reject(new Error("That is not a valid address. It starts with 0x and has 42 characters"));
+    if (/^0x0{40}$/.test(to)) return Promise.reject(new Error("That address cannot receive funds"));
+    if (to.toLowerCase() === user) return Promise.reject(new Error("That is this wallet's own address"));
+    if (to.toLowerCase() === ARB.BRIDGE || to.toLowerCase() === ARB.USDC.toLowerCase()) return Promise.reject(new Error("To move USDC to Hyperliquid use Deposit, not Send"));
+    return toArbitrum(eth).then(function () { return needGas(eth, user); }).then(function () { return usdcOf(eth, user); }).then(function (bal) {
+      if (bal < amount) throw new Error("Your wallet has " + unitsText(bal) + " USDC on Arbitrum, which is less than this amount");
+      step("Confirm sending " + unitsText(amount) + " USDC in your wallet…");
+      return eth.request({ method: "eth_sendTransaction", params: [{ from: user, to: ARB.USDC, value: "0x0", data: "0x" + SEL.transfer + pad32(to) + pad32(amount.toString(16)) }] });
+    }).then(function (hash) {
+      step("Sent. Waiting for Arbitrum to confirm…");
+      return receipt(eth, hash, 120000).then(function (r) {
+        if (parseInt(r.status, 16) !== 1) throw new Error("The transfer failed on Arbitrum. Your USDC did not move");
+        return { hash: hash, amount: Number(amount) / 1e6, to: to };
       });
     });
   }
@@ -421,7 +465,7 @@
     TESTNET: TESTNET, API: API,
     meta: meta, mids: mids, account: account, openOrders: openOrders,
     loadAgent: loadAgent, forgetAgent: forgetAgent, approveAgent: approveAgent,
-    walletUsdc: walletUsdc, deposit: deposit, withdraw: withdraw, MIN_DEPOSIT: MIN_DEPOSIT, BRIDGE: ARB.BRIDGE,
+    walletUsdc: walletUsdc, gasInfo: gasInfo, deposit: deposit, sendUsdc: sendUsdc, withdraw: withdraw, MIN_DEPOSIT: MIN_DEPOSIT, BRIDGE: ARB.BRIDGE,
     setLeverage: setLeverage, marketOrder: marketOrder, protect: protect, cancelTriggers: cancelTriggers,
     roundPx: roundPx, floorSz: floorSz, wire: wire,
     _test: { usdcUnits: usdcUnits, unitsText: unitsText, SEL: SEL, signRaw: sign, keccak256: keccak256, hex: hex, unhex: unhex, addressOf: addressOf, actionHash: actionHash, signL1: signL1, pack: pack, orderWire: orderWire }

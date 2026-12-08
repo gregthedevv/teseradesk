@@ -11,7 +11,7 @@
   var g = function (id) { return document.getElementById(id); };
   var HL = "https://api.hyperliquid.xyz/info";
   var MARKETS = [
-    { coin: "HYPE", sym: "HYPE" }, { coin: "BTC", sym: "UBTC" }, { coin: "ETH", sym: "UETH" }, { coin: "SOL", sym: "USOL" }
+    { coin: "HYPE", sym: "HYPE" }, { coin: "BTC", sym: "BTC" }, { coin: "ETH", sym: "ETH" }, { coin: "SOL", sym: "SOL" }
   ];
   var KEY = "tessera-autopilot-v1";
 
@@ -22,7 +22,7 @@
   // live mode: the real Hyperliquid account of the signed-in wallet
   var HLX = window.TesseraHL;
   var mode = "paper";
-  var live = { user: null, agent: null, acct: null, meta: null, error: "", walletUsdc: null };
+  var live = { user: null, agent: null, acct: null, meta: null, error: "", walletUsdc: null, gas: null };
   var moving = false; // a deposit or withdrawal is in progress
   var proposal = null, propTimer = 0, working = false;
   var isLive = function () { return mode === "live"; };
@@ -231,14 +231,12 @@
       runTriggers();
       var change = dayChange();
       if (change <= -L.stopPct) { stop("Stopped: equity is down " + Math.abs(change).toFixed(2) + "% today, past your " + L.stopPct + "% limit."); return; }
-      return fetch("/api/desk", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: "autopilot", limits: L, account: { bal: acct.bal, pos: acct.pos } })
-      }).then(function (r) {
+      return agent({ mode: "autopilot", limits: L, account: { bal: acct.bal, pos: acct.pos } }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, ok: r.ok, data: data }; });
       }).then(function (res) {
         if (!running) return;
         if (res.status === 503) { stop("Stopped: " + ((res.data && res.data.reply) || "the AI agent is not switched on for this site yet.")); return; }
+        if (res.status === 401) { stop("Stopped: sign in to use the autopilot."); if (window.TesseraAuth && !window.TesseraAuth.user()) window.TesseraAuth.open(); return; }
         if (!res.ok) { log("err", (res.data && res.data.reply) || "The agent could not be reached, so this check was skipped."); return; }
         acct = Paper.load();
         apply(res.data.decision, L);
@@ -248,6 +246,15 @@
     }).then(function () { busy = false; render(); });
   }
 
+  // One call to the agent. It is for signed-in visitors, so the request carries the sign-in token.
+  function agent(body) {
+    var A = window.TesseraAuth;
+    return (A && A.token ? A.token() : Promise.resolve(null)).then(function (token) {
+      if (!token) return { status: 401, ok: false, json: function () { return Promise.resolve({}); } };
+      return fetch("/api/desk", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(body) });
+    });
+  }
+
   /* ---------- live mode: account ---------- */
   function eth() { return (window.TesseraAuth && window.TesseraAuth.provider && window.TesseraAuth.provider()) || null; }
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
@@ -255,7 +262,9 @@
   function friendly(e) {
     var m = String((e && e.message) || e || "");
     if (e && e.code === 4001) return "You cancelled in the wallet. Nothing was changed.";
-    if (/insufficient funds/i.test(m)) return "Not enough ETH on Arbitrum to pay for gas.";
+    var gas = /^gas:([\d.]+):([\d.]+)$/.exec(m);
+    if (gas) return "Your wallet needs a little ETH on Arbitrum to pay the network fee: about " + gas[1] + " ETH, and it has " + gas[2] + ". Send ETH on the Arbitrum network to your wallet address above, then try again. Your USDC has not moved.";
+    if (/insufficient funds/i.test(m)) return "Not enough ETH on Arbitrum to pay the network fee. Send a little ETH on the Arbitrum network to your wallet address above.";
     if (/must deposit/i.test(m)) {
       // Hyperliquid names the address it read from the signature. If that is not this wallet, the signature did not match.
       var seen = (m.match(/0x[0-9a-fA-F]{40}/) || [])[0];
@@ -272,9 +281,10 @@
     if (!isLive() || !live.user) return Promise.resolve();
     var user = live.user;
     var wu = eth() ? HLX.walletUsdc(eth(), user).catch(function () { return null; }) : Promise.resolve(null);
-    return Promise.all([HLX.account(user), HLX.openOrders(user).catch(function () { return []; }), HLX.meta(), wu]).then(function (r) {
+    var gi = eth() ? HLX.gasInfo(eth(), user) : Promise.resolve(null);
+    return Promise.all([HLX.account(user), HLX.openOrders(user).catch(function () { return []; }), HLX.meta(), wu, gi]).then(function (r) {
       if (live.user !== user) return;
-      live.walletUsdc = r[3];
+      live.walletUsdc = r[3]; live.gas = r[4];
       r[0].pos.forEach(function (p) {
         (r[1] || []).forEach(function (o) { if (o.coin === p.coin && o.isTrigger && o.reduceOnly && /stop/i.test(o.orderType || "")) p.sl = +o.triggerPx; });
       });
@@ -285,7 +295,7 @@
     var w = wallet();
     if (w === live.user) return;
     if (running && isLive()) stop("Stopped: the wallet changed.");
-    live.user = w; live.acct = null; live.walletUsdc = null; live.agent = w ? HLX.loadAgent(w) : null;
+    live.user = w; live.acct = null; live.walletUsdc = null; live.gas = null; live.agent = w ? HLX.loadAgent(w) : null;
     if (!isLive()) return;
     renderSetup(); render();
     refreshLive().then(function () { renderSetup(); render(); });
@@ -302,6 +312,9 @@
     g("lvAddr").textContent = live.user || "";
     g("lvWalletUsdc").textContent = live.walletUsdc == null ? "switch to Arbitrum to see" : money(live.walletUsdc);
     g("lvHlUsdc").textContent = live.acct ? money(live.acct.free) + " free" : "—";
+    g("lvWalletEth").textContent = !live.gas ? "—" : live.gas.haveEth.toFixed(5) + " ETH" + (live.gas.enough ? "" : " · not enough");
+    var me = window.TesseraAuth && window.TesseraAuth.user();
+    g("lvSendBox").hidden = !(live.user && me && me.embedded);
   }
 
   /* ---------- live mode: deposit and withdraw ---------- */
@@ -321,7 +334,29 @@
       return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return settle(before, want, tries - 1); });
     });
   }
-  function fundsBusy(on) { moving = on; g("lvDeposit").disabled = on; g("lvWithdraw").disabled = on; g("lvAmt").disabled = on; }
+  function fundsBusy(on) { moving = on; ["lvDeposit", "lvWithdraw", "lvAmt", "lvSend", "lvSendTo", "lvSendAmt"].forEach(function (id) { g(id).disabled = on; }); }
+  function sendMsg(t) { g("lvSendMsg").textContent = t || ""; }
+  var sendArmed = "";
+  function doSend() {
+    if (moving || working || !live.user || !eth()) return;
+    var to = g("lvSendTo").value.trim(), text = g("lvSendAmt").value.trim(), n = parseFloat(text.replace(",", ".")), btn = g("lvSend");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(to)) { sendMsg("Enter the address to send to. It starts with 0x and has 42 characters."); return; }
+    if (!(n > 0)) { sendMsg("Enter an amount."); return; }
+    var key = to + "|" + text;
+    if (sendArmed !== key) { // real money: the first tap shows exactly what will happen, the second tap does it
+      sendArmed = key; btn.dataset.armed = "1"; btn.textContent = "Confirm";
+      sendMsg("Send " + text + " USDC on Arbitrum to " + to + "? This cannot be undone. Press Confirm within 8 seconds, then approve it in your wallet.");
+      setTimeout(function () { if (sendArmed === key) { sendArmed = ""; delete btn.dataset.armed; btn.textContent = "Send"; sendMsg(""); } }, 8000);
+      return;
+    }
+    sendArmed = ""; delete btn.dataset.armed; btn.textContent = "Send";
+    fundsBusy(true);
+    HLX.sendUsdc(eth(), live.user, to, text, sendMsg).then(function (res) {
+      log("info", "Sent " + money(res.amount) + " USDC to " + res.to.slice(0, 6) + "…" + res.to.slice(-4) + " (transaction " + res.hash.slice(0, 10) + "…).");
+      sendMsg("Sent " + money(res.amount) + " USDC. Arbitrum confirmed the transfer.");
+      g("lvSendAmt").value = "";
+    }).catch(function (e) { sendMsg("Not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
+  }
   function doDeposit() {
     if (moving || working || !live.user || !eth()) return;
     var text = g("lvAmt").value.trim(), n = parseFloat(text.replace(",", "."));
@@ -372,7 +407,7 @@
     g("lvSetup").hidden = !on; g("apReset").hidden = on;
     g("apNotePaper").hidden = on; g("apNoteLive").hidden = !on;
     g("apBalLabel").textContent = on ? "Free margin" : "Paper balance";
-    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the Elysium majors and opens and closes paper trades inside the limits you set";
+    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the majors and opens and closes paper trades inside the limits you set";
     g("apHint").textContent = on ? "Limits are checked in code before a proposal is shown and again before an approved order is sent. Stop the autopilot to change them." : "Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.";
     Array.prototype.forEach.call(document.querySelectorAll("[data-sym]"), function (el) { el.textContent = on ? el.dataset.sym : market(el.dataset.sym).sym; });
     if (on) { live.user = null; syncUser(); renderSetup(); }
@@ -389,14 +424,12 @@
       var pos = a.pos.filter(function (p) { return market(p.coin); }).map(function (p, i) {
         return { id: i + 1, coin: p.coin, side: p.side, size: p.size, entry: p.entry, margin: p.margin, lev: p.lev, liq: p.liq, sl: p.sl || null };
       });
-      return fetch("/api/desk", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: "autopilot", live: true, limits: L, account: { bal: a.free, pos: pos } })
-      }).then(function (r) {
+      return agent({ mode: "autopilot", live: true, limits: L, account: { bal: a.free, pos: pos } }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, ok: r.ok, data: data }; });
       }).then(function (res) {
         if (!running || !isLive()) return;
         if (res.status === 503) { stop("Stopped: " + ((res.data && res.data.reply) || "the AI agent is not switched on for this site yet.")); return; }
+        if (res.status === 401) { stop("Stopped: sign in to use the autopilot."); if (window.TesseraAuth && !window.TesseraAuth.user()) window.TesseraAuth.open(); return; }
         if (!res.ok) { log("err", (res.data && res.data.reply) || "The agent could not be reached, so this check was skipped."); return; }
         var d = res.data.decision || {};
         if (d.action === "close") { var hit = pos.filter(function (p) { return p.id === Number(d.position_id); })[0]; d.coin = hit && hit.coin; }
@@ -526,6 +559,7 @@
   function start() {
     var L = readLimits();
     if (!L.markets.length) return toast("Pick at least one market.");
+    if (!(window.TesseraAuth && window.TesseraAuth.user())) { toast("Sign in to start the autopilot."); if (window.TesseraAuth) window.TesseraAuth.open(); return; }
     if (isLive() && !ready()) return toast("Turn on live trading first.");
     state.limits = L; saveState(); writeLimits(L);
     running = true; lockLimits(true);
@@ -574,6 +608,8 @@
   g("lvOff").addEventListener("click", function () { if (running) stop(); HLX.forgetAgent(); live.agent = null; lvMsg("Live trading is off in this tab. Orders already on Hyperliquid, including stop losses, stay there."); renderSetup(); render(); });
   g("lvDeposit").addEventListener("click", doDeposit);
   g("lvWithdraw").addEventListener("click", doWithdraw);
+  g("lvSend").addEventListener("click", doSend);
+  ["lvSendTo", "lvSendAmt"].forEach(function (id) { g(id).addEventListener("input", function () { if (!sendArmed) return; sendArmed = ""; delete g("lvSend").dataset.armed; g("lvSend").textContent = "Send"; sendMsg(""); }); });
   g("lvApprove").addEventListener("click", approve);
   g("lvSkip").addEventListener("click", function () { if (proposal && !working) { log("hold", "You skipped the proposal."); clearProposal(); } });
   document.addEventListener("tessera-auth", syncUser);

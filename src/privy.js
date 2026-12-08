@@ -10,7 +10,7 @@ import { arbitrum } from "viem/chains";
 const APP_ID = "cmxevlxmj00gz0glg20mkkads"; // public identifier of the Privy app, not a secret
 
 const state = { ready: false, authenticated: false, address: null, embedded: false, email: null, provider: null, error: "" };
-const api = { login: null, logout: null, exportWallet: null };
+const api = { login: null, logout: null, exportWallet: null, token: null };
 let stamp = "";
 
 function publish(next) {
@@ -22,12 +22,13 @@ function publish(next) {
 }
 
 function Bridge() {
-  const { ready, authenticated, user, login, logout } = usePrivy();
+  const { ready, authenticated, user, login, logout, getAccessToken } = usePrivy();
   const { wallets, ready: walletsReady } = useWallets();
   const { exportWallet } = useExportWallet();
   api.login = login;
   api.logout = logout;
   api.exportWallet = exportWallet;
+  api.token = getAccessToken;
 
   useEffect(() => {
     let stale = false;
@@ -58,6 +59,8 @@ window.TesseraPrivy = {
   state,
   login() { if (api.login) api.login(); },
   logout() { return api.logout ? api.logout() : Promise.resolve(); },
+  // The signed-in visitor's access token, which the agent endpoint checks. null when signed out.
+  token() { return state.authenticated && api.token ? Promise.resolve(api.token()).catch(() => null) : Promise.resolve(null); },
   // Opens Privy's own window showing the private key of the wallet made for this account. This site never sees the key.
   exportWallet() {
     if (!api.exportWallet || !state.embedded || !state.address) return Promise.reject(new Error("no embedded wallet"));

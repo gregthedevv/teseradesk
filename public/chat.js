@@ -55,11 +55,15 @@ window.TesseraChat = (function () {
 
       var ctrl = typeof AbortController === "function" ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 70000);
-      fetch("/api/desk", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: o.mode, messages: history.slice(-12) }),
-        signal: ctrl ? ctrl.signal : undefined
+      var A = window.TesseraAuth;
+      (A && A.token ? A.token() : Promise.resolve(null)).then(function (token) {
+        if (!token) { if (A && !A.user()) A.open(); throw { signIn: true }; }
+        return fetch("/api/desk", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: "Bearer " + token },
+          body: JSON.stringify({ mode: o.mode, messages: history.slice(-12) }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; });
       }).then(function (res) {
@@ -67,9 +71,9 @@ window.TesseraChat = (function () {
         wait.className = "ag-msg ag-ai" + (res.ok ? "" : " ag-err");
         if (res.ok && reply) { render(wait, reply); history.push({ role: "assistant", content: reply }); }
         else { wait.textContent = reply || "The agent could not be reached. Please try again."; history.pop(); }
-      }).catch(function () {
+      }).catch(function (e) {
         wait.className = "ag-msg ag-ai ag-err";
-        wait.textContent = "The agent could not be reached. Please try again.";
+        wait.textContent = e && e.signIn ? "Sign in to use the agent, then send your message again." : "The agent could not be reached. Please try again.";
         history.pop();
       }).then(function () {
         clearTimeout(timer);

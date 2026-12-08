@@ -48,7 +48,7 @@
       <section class="dk-hero">
         <div>
           <h1>Autopilot</h1>
-          <p id="apLead">The agent watches the Elysium majors and opens and closes paper trades inside the limits you set</p>
+          <p id="apLead">The agent watches the majors and opens and closes paper trades inside the limits you set</p>
         </div>
         <dl class="dk-stats">
           <div><dt id="apBalLabel">Paper balance</dt><dd id="apBal">&mdash;</dd></div>
@@ -85,6 +85,7 @@
             <p class="ap-hint">Your wallet address: <b class="lv-addr" id="lvAddr"></b>. To add funds, send USDC and a little ETH (for gas) to this address on the Arbitrum network, then press Deposit.</p>
             <dl class="lv-dl">
               <div><dt>In wallet (Arbitrum)</dt><dd id="lvWalletUsdc">&mdash;</dd></div>
+              <div><dt>ETH for gas</dt><dd id="lvWalletEth">&mdash;</dd></div>
               <div><dt>On Hyperliquid</dt><dd id="lvHlUsdc">&mdash;</dd></div>
             </dl>
             <label class="lv-amt" for="lvAmt">Amount (USDC)</label>
@@ -95,6 +96,18 @@
             </div>
             <p class="ap-hint">Deposit sends USDC from your wallet on Arbitrum to Hyperliquid's bridge. Minimum 5 USDC: a smaller amount is lost. You also need a little ETH on Arbitrum for gas. Withdraw sends USDC back to this same wallet on Arbitrum in a few minutes; Hyperliquid takes a withdrawal fee out of the amount.</p>
             <p class="lv-msg" id="lvFundMsg" role="status" aria-live="polite"></p>
+            <div id="lvSendBox" hidden>
+              <p class="ap-sub">Send USDC out of this wallet</p>
+              <label class="lv-amt" for="lvSendTo">To address (on Arbitrum)</label>
+              <input class="lv-amt-in" id="lvSendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…" maxlength="42" />
+              <label class="lv-amt" for="lvSendAmt">Amount (USDC)</label>
+              <input class="lv-amt-in" id="lvSendAmt" inputmode="decimal" autocomplete="off" placeholder="10" maxlength="16" />
+              <div class="lv-actions">
+                <button type="button" class="dk-btn" id="lvSend">Send</button>
+              </div>
+              <p class="ap-hint">Sends USDC from your wallet on the Arbitrum network to another address, for example an exchange deposit address that accepts USDC on Arbitrum. Check the address and the network: a transfer to a wrong address or a wrong network cannot be undone. Withdraw from Hyperliquid first if your USDC is there.</p>
+              <p class="lv-msg" id="lvSendMsg" role="status" aria-live="polite"></p>
+            </div>
           </div>
         </div>
       </article>
@@ -135,9 +148,9 @@
             <fieldset class="ap-mk">
               <legend>Markets</legend>
               <label><input type="checkbox" value="HYPE" checked /> HYPE</label>
-              <label><input type="checkbox" value="BTC" checked /> <span data-sym="BTC">UBTC</span></label>
-              <label><input type="checkbox" value="ETH" checked /> <span data-sym="ETH">UETH</span></label>
-              <label><input type="checkbox" value="SOL" checked /> <span data-sym="SOL">USOL</span></label>
+              <label><input type="checkbox" value="BTC" checked /> <span data-sym="BTC">BTC</span></label>
+              <label><input type="checkbox" value="ETH" checked /> <span data-sym="ETH">ETH</span></label>
+              <label><input type="checkbox" value="SOL" checked /> <span data-sym="SOL">SOL</span></label>
             </fieldset>
             <p class="ap-hint" id="apHint">Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.</p>
           </form>
@@ -167,7 +180,7 @@
           
         </header>
         <div class="ag-log" id="agLog" role="log" aria-live="polite" aria-label="Conversation with the agent">
-          <div class="ag-msg ag-ai">Ask me about a price, funding, or how a perp trade works. I read live data for HYPE, UBTC, UETH and USOL.</div>
+          <div class="ag-msg ag-ai">Ask me about a price, funding, or how a perp trade works. I read live data for HYPE, BTC, ETH and SOL.</div>
         </div>
         <div class="ag-chips" id="agChips">
           <button type="button">What is HYPE funding right now?</button>

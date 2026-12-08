@@ -13,7 +13,11 @@ window.TesseraPaper = (function () {
     } catch (e) {}
     return null;
   }
-  function load() { return read(KEY) || read(OLD_KEY) || { bal: START, pos: [] }; }
+  function load() {
+    var a = read(KEY) || read(OLD_KEY) || { bal: START, pos: [] };
+    a.pos.forEach(function (p) { if (p && p.coin) p.sym = p.coin; }); // positions saved under the old market names
+    return a;
+  }
   function save(acct) { try { localStorage.setItem(KEY, JSON.stringify(acct)); } catch (e) {} }
   function fresh() { return { bal: START, pos: [] }; }
 

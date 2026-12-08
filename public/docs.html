@@ -47,6 +47,7 @@
       <p class="legal-date">Docs</p>
       <h1>How Tessera Desk works</h1>
       <p class="legal-lead">One AI agent with two jobs: it trades perps on autopilot, in paper mode or live with your approval, and it helps you write code.</p>
+      <p class="legal-short"><b>Sign in to use the agent:</b> the autopilot and the coding agent answer signed-in visitors only. Markets in paper mode works without signing in.</p>
       <p class="legal-short"><b>Paper mode is the default:</b> orders are simulated against live prices and no funds move. The Desk also has an optional <b>Live mode (beta)</b>, where the agent proposes real orders on your own Hyperliquid account and nothing is sent until you approve it.</p>
 
       <h2>Quick start</h2>
@@ -82,6 +83,7 @@
         <li><b>The agent proposes, you approve.</b> Each check can produce one proposal showing the market, size, margin, stop loss and the likely loss if stopped. It expires after 90 seconds. Nothing is sent unless you press Approve.</li>
         <li><b>Stop loss as a real order.</b> After an approved order fills, a stop loss is placed on Hyperliquid. If it cannot be placed, the position is closed again straight away.</li>
         <li><b>Deposit.</b> The Funds box sends USDC from your wallet on the Arbitrum network to Hyperliquid's bridge and it is credited to your Hyperliquid account, usually within a minute. The minimum is 5 USDC: Hyperliquid does not credit smaller amounts and they are lost. You need a little ETH on Arbitrum for gas.</li>
+        <li><b>Send.</b> If you signed in with email or Google, the Funds box also has Send: it moves USDC from the wallet made for your account to any address on Arbitrum, for example an exchange deposit address. You can also export that wallet's key from the account window and use it in a wallet app.</li>
         <li><b>Withdraw.</b> Your wallet signs a request and Hyperliquid sends the USDC back to that same wallet on Arbitrum in a few minutes, minus Hyperliquid's withdrawal fee. Margin tied up in open positions cannot be withdrawn.</li>
         <li><b>Order size.</b> Hyperliquid needs at least $10 per order.</li>
       </ul>
@@ -91,7 +93,7 @@
       <p>The <a href="/agent">Agent</a> page is the same AI as a coding assistant. It writes, explains, reviews and debugs code, and puts code in blocks you can copy. It cannot run code, open your files or reach the internet.</p>
 
       <h2>Markets: trade by hand</h2>
-      <p><a href="/markets">Markets</a> is for trading by hand. In paper mode it uses the same paper account as the autopilot. Four perps are listed: HYPE, UBTC, UETH and USOL.</p>
+      <p><a href="/markets">Markets</a> is for trading by hand. In paper mode it uses the same paper account as the autopilot. Four perps are listed: HYPE, BTC, ETH and SOL.</p>
       <ul>
         <li><b>Ticket:</b> long or short, margin in USDC, leverage from 1&times; to 25&times;, optional take profit and stop loss.</li>
         <li><b>Fee:</b> 0.045% of position size, charged when a position opens and again when it closes.</li>

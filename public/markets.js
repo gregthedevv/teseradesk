@@ -12,9 +12,9 @@
   var HL = "https://api.hyperliquid.xyz/info";
   var MARKETS = [
     { coin: "HYPE", sym: "HYPE", name: "Hyperliquid", full: "Hyperliquid", ico: "H" },
-    { coin: "BTC", sym: "UBTC", name: "Unit Bitcoin", full: "Bitcoin", ico: "₿" },
-    { coin: "ETH", sym: "UETH", name: "Unit Ethereum", full: "Ethereum", ico: "Ξ" },
-    { coin: "SOL", sym: "USOL", name: "Unit Solana", full: "Solana", ico: "S" }
+    { coin: "BTC", sym: "BTC", name: "Bitcoin", full: "Bitcoin", ico: "₿" },
+    { coin: "ETH", sym: "ETH", name: "Ethereum", full: "Ethereum", ico: "Ξ" },
+    { coin: "SOL", sym: "SOL", name: "Solana", full: "Solana", ico: "S" }
   ];
   var Paper = window.TesseraPaper;
   var ctx = {}, sel = "HYPE", side = "long", tf = "1d";

@@ -40,6 +40,8 @@ server.js          run everything locally with `npm install && npm run build && 
 The Sign button uses [Privy](https://privy.io): email, Google or a wallet. Email and Google accounts get a wallet made by Privy.
 The Privy App ID is in `src/privy.js`; the site's domain must be listed under allowed origins in the Privy dashboard.
 
+The agent endpoint (`/api/desk`) only answers signed-in visitors: `lib/privy-auth.js` checks the Privy access token against Privy's public keys.
+
 ## Setup
 
 | Where | Variable | What it is |

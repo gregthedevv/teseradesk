@@ -206,6 +206,8 @@
   window.TesseraAuth = {
     user: user,
     open: sign,
+    // resolves to the access token the agent endpoint needs, or null when not signed in
+    token: function () { return P && P.token ? P.token() : Promise.resolve(null); },
     provider: function () { return st().address ? st().provider : null; }
   };
   paint();
