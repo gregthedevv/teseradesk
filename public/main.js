@@ -283,7 +283,7 @@
             remember(u.name, +c.markPx, Date.now());
           });
           var first = !loaded;
-          render(); feed();
+          render(); feed(); tabTick();
           if (first) { feed(); feed(); feed(); }
           foot.textContent = "Live prices, funding, open interest and volume from Hyperliquid. The desk itself runs in paper mode.";
         })
@@ -293,6 +293,61 @@
             foot.textContent = "Prices are not available right now.";
           }
         });
+    }
+
+    /* ---------- tablet: a live one-minute candle chart, switching between the four markets ---------- */
+    var tabSvg = document.getElementById("tabChart"), tabSym = $("tabSym"), tabPx = $("tabPx");
+    var candles = {}, tabAt = 0, SHOWN = 34;
+    function loadCandles(m) {
+      var now = Date.now();
+      return fetch(HL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin: m.coin, interval: "1m", startTime: now - 45 * 60000, endTime: now } }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (rows) {
+          var list = rows.map(function (k) { return { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c }; })
+            .filter(function (k) { return k.t > 0 && k.o > 0 && k.h > 0 && k.l > 0 && k.c > 0; });
+          if (list.length >= 5) candles[m.coin] = list.slice(-SHOWN);
+        })
+        .catch(function () {});
+    }
+    /* fold the newest mark price into each market's last candle, opening a new candle every minute */
+    function tabTick() {
+      var now = Date.now(), minute = Math.floor(now / 60000) * 60000;
+      MARKETS.forEach(function (m) {
+        var list = candles[m.coin], x = ctx[m.coin];
+        if (!list || !x || !(x.mark > 0)) return;
+        var last = list[list.length - 1];
+        if (minute > last.t) { list.push({ t: minute, o: last.c, h: Math.max(last.c, x.mark), l: Math.min(last.c, x.mark), c: x.mark }); while (list.length > SHOWN) list.shift(); }
+        else { last.c = x.mark; if (x.mark > last.h) last.h = x.mark; if (x.mark < last.l) last.l = x.mark; }
+      });
+      tabDraw(false);
+    }
+    function tabDraw(swap) {
+      if (!tabSvg) return;
+      var m = MARKETS[tabAt % MARKETS.length], list = candles[m.coin];
+      if (!list) return; // keep the placeholder drawing until real candles arrive
+      var lo = Infinity, hi = -Infinity;
+      list.forEach(function (k) { if (k.l < lo) lo = k.l; if (k.h > hi) hi = k.h; });
+      var W = 300, top = 44, bot = 205, step = (W - 28) / SHOWN, bw = Math.max(3, step * 0.62), x0 = 14 + (SHOWN - list.length) * step;
+      var y = function (p) { return hi === lo ? (top + bot) / 2 : bot - (p - lo) / (hi - lo) * (bot - top); };
+      var out = "";
+      list.forEach(function (k, i) {
+        var x = x0 + i * step, mid = (x + bw / 2).toFixed(1), up = k.c >= k.o;
+        var bt = Math.min(y(k.o), y(k.c)), bh = Math.max(1.5, Math.abs(y(k.o) - y(k.c)));
+        out += '<path d="M' + mid + " " + y(k.h).toFixed(1) + "V" + y(k.l).toFixed(1) + '"/><rect x="' + x.toFixed(1) + '" y="' + bt.toFixed(1) +
+          '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + (up ? "currentColor" : "#050505") + '"/>';
+      });
+      var px = ctx[m.coin] ? ctx[m.coin].mark : list[list.length - 1].c;
+      out += '<path d="M0 ' + y(px).toFixed(1) + "H" + W + '" stroke-dasharray="2 4" opacity="0.45"/>';
+      tabSvg.innerHTML = out;
+      tabSym.textContent = m.sym + "-PERP \u00b7 1m";
+      tabPx.textContent = price(px);
+      if (swap && !reduceMotion) { tabSvg.classList.remove("swap"); void tabSvg.getBoundingClientRect(); tabSvg.classList.add("swap"); }
+    }
+    function tabNext() {
+      for (var i = 1; i <= MARKETS.length; i++) {
+        if (candles[MARKETS[(tabAt + i) % MARKETS.length].coin]) { tabAt = (tabAt + i) % MARKETS.length; break; }
+      }
+      tabDraw(true);
     }
 
     /* rotating note */
@@ -321,12 +376,20 @@
         })
         .catch(function () {});
     });
+    if (tabSvg) MARKETS.forEach(function (m) { loadCandles(m).then(function () { tabDraw(false); }); });
     refresh();
 
     var every = function (fn, ms) { setInterval(function () { if (visible && !document.hidden) fn(); }, ms); };
     every(refresh, 5000);
+    if (tabSvg && !reduceMotion) every(tabNext, 9000);
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: "200px" }).observe(document.getElementById("markets"));
+      var onScreen = [];
+      var watch = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { var i = onScreen.indexOf(e.target); if (e.isIntersecting) { if (i < 0) onScreen.push(e.target); } else if (i > -1) onScreen.splice(i, 1); });
+        visible = onScreen.length > 0;
+      }, { rootMargin: "200px" });
+      watch.observe(document.getElementById("markets"));
+      if (tabSvg) watch.observe(tabSvg);
     } else {
       visible = true;
     }

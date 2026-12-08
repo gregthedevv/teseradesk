@@ -911,11 +911,48 @@ body.menu-open {
   transform: rotateX(16deg) rotateY(-22deg) rotateZ(7deg);
 }
 
+.tablet {
+  position: relative;
+}
+
 .tablet .clip {
   display: block;
   width: 100%;
   height: 100%;
   color: #fff;
+}
+
+.tab-head {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  right: 22px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.tab-head b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.tab-head span {
+  font-variant-numeric: tabular-nums;
+}
+
+.tablet .clip.swap {
+  animation: tabSwap 0.5s ease;
+}
+
+@keyframes tabSwap {
+  from { opacity: 0; }
 }
 
 /* --- Decision log section --- */
