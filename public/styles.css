@@ -102,7 +102,7 @@ body.menu-open {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(circle at 74% 46%, rgba(255, 255, 255, 0.13), transparent 46%),
+    radial-gradient(circle at 26% 46%, rgba(255, 255, 255, 0.13), transparent 46%),
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
     #000;
@@ -111,14 +111,14 @@ body.menu-open {
 .portrait {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
   z-index: 0;
   width: min(60%, calc(var(--stage-h) * 1.08));
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 58% 46%, #000 52%, transparent 100%), linear-gradient(transparent 7%, #000 24%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 42% 46%, #000 52%, transparent 100%), linear-gradient(transparent 7%, #000 24%);
   -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 62% 70% at 58% 46%, #000 52%, transparent 100%), linear-gradient(transparent 7%, #000 24%);
+  mask-image: radial-gradient(ellipse 62% 70% at 42% 46%, #000 52%, transparent 100%), linear-gradient(transparent 7%, #000 24%);
   mask-composite: intersect;
   animation: portraitIn 1.4s var(--ease) both;
 }
@@ -298,6 +298,7 @@ body.menu-open {
   min-height: 0;
   display: flex;
   align-items: center;
+  justify-content: flex-end; /* portrait on the left, text on the right */
 }
 
 .hero-copy {
@@ -378,7 +379,7 @@ body.menu-open {
 }
 
 .hud-data {
-  left: 56%;
+  left: 26%;
   bottom: 8%;
   margin: 0;
   display: grid;
@@ -403,7 +404,7 @@ body.menu-open {
 }
 
 .hud-card {
-  right: 0;
+  left: 0;
   bottom: 6%;
   width: 216px;
   padding: 14px 16px;
@@ -456,9 +457,9 @@ body.menu-open {
   animation: twinkle 3.2s ease-in-out infinite;
 }
 
-.spark.s1 { left: 44%; top: 24%; }
-.spark.s2 { left: 50%; bottom: 22%; width: 9px; height: 9px; animation-delay: 0.9s; }
-.spark.s3 { right: 1%; top: 12%; width: 11px; height: 11px; animation-delay: 1.7s; }
+.spark.s1 { left: 50%; top: 22%; }
+.spark.s2 { left: 44%; bottom: 20%; width: 9px; height: 9px; animation-delay: 0.9s; }
+.spark.s3 { left: 1%; top: 12%; width: 11px; height: 11px; animation-delay: 1.7s; }
 
 /* ---------- Sections below the hero ---------- */
 .wrap {
