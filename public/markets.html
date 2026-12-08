@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Markets — Tessera Desk</title>
+  <meta name="description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
+
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://teseradesk.vercel.app/markets" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="markets.css" />
+</head>
+<body>
+  <div class="site">
+    <header class="dk-top wrap">
+      <a class="wordmark" href="/" aria-label="Tessera Desk home">TESSERA DESK</a>
+      <nav class="dk-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/app">Desk</a>
+        <a href="/markets" aria-current="page">Markets</a>
+        <a href="/#faq">FAQ</a>
+      </nav>
+    </header>
+
+    <main class="wrap dk">
+      <section class="dk-hero">
+        <div>
+          <h1>Trade the majors.</h1>
+          <p>Go long or short on the majors that trade on Elysium.</p>
+        </div>
+        <dl class="dk-stats">
+          <div><dt>HYPE</dt><dd id="dkHype">&mdash;</dd></div>
+          <div><dt>UBTC</dt><dd id="dkBtc">&mdash;</dd></div>
+          <div><dt>UETH</dt><dd id="dkEth">&mdash;</dd></div>
+          <div><dt>HYPE funding &middot; 1h</dt><dd id="dkFund">&mdash;</dd></div>
+        </dl>
+      </section>
+
+      <article class="dk-panel">
+        <header class="dk-h">
+          <h2>Perps &middot; Elysium majors</h2>
+          <span class="dk-tag" title="Orders are simulated against live prices. No funds move.">Paper mode &middot; live prices</span>
+        </header>
+        <div class="dk-term">
+          <div class="dk-mk">
+            <table class="dk-table">
+              <thead><tr><th>Market</th><th>Mark</th><th>24h</th></tr></thead>
+              <tbody id="pmRows"></tbody>
+            </table>
+          </div>
+
+          <div class="dk-ch">
+            <div class="dk-ch-top">
+              <div><b id="chSym">HYPE-PERP</b><span id="chPx">&mdash;</span><em id="chCh">&mdash;</em></div>
+              <div class="dk-seg" id="chTf">
+                <button type="button" data-tf="1h" aria-pressed="false">1H</button>
+                <button type="button" data-tf="1d" aria-pressed="true">1D</button>
+                <button type="button" data-tf="7d" aria-pressed="false">7D</button>
+              </div>
+            </div>
+            <svg id="chSvg" viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label="Price chart"></svg>
+            <dl class="dk-kv">
+              <div><dt>Open interest</dt><dd id="chOi">&mdash;</dd></div>
+              <div><dt>Volume 24h</dt><dd id="chVol">&mdash;</dd></div>
+              <div><dt>Oracle</dt><dd id="chOr">&mdash;</dd></div>
+              <div><dt>Funding 1h</dt><dd id="chFd">&mdash;</dd></div>
+            </dl>
+          </div>
+
+          <form class="dk-ticket" id="tkForm">
+            <div class="dk-side" id="tkSide">
+              <button type="button" data-side="long" aria-pressed="true">Long</button>
+              <button type="button" data-side="short" aria-pressed="false">Short</button>
+            </div>
+            <label>Margin (USDC)<input id="tkMargin" inputmode="decimal" value="100" autocomplete="off" /></label>
+            <label>Leverage <output id="tkLevO">5&times;</output><input type="range" id="tkLev" min="1" max="25" value="5" /></label>
+            <div class="dk-2">
+              <label>Take profit<input id="tkTp" inputmode="decimal" placeholder="Price" autocomplete="off" /></label>
+              <label>Stop loss<input id="tkSl" inputmode="decimal" placeholder="Price" autocomplete="off" /></label>
+            </div>
+            <dl class="dk-sum">
+              <dt>Size</dt><dd id="tkSize">&mdash;</dd>
+              <dt>Entry (mark)</dt><dd id="tkEntry">&mdash;</dd>
+              <dt>Est. liquidation</dt><dd id="tkLiq">&mdash;</dd>
+              <dt>Fee (0.045%)</dt><dd id="tkFee">&mdash;</dd>
+              <dt>Paper balance</dt><dd id="tkBal">&mdash;</dd>
+            </dl>
+            <button type="submit" class="dk-go" id="tkGo">Open long</button>
+          </form>
+        </div>
+      </article>
+
+      <article class="dk-panel">
+        <header class="dk-h">
+          <h2>Positions</h2>
+          <button type="button" class="dk-btn" id="pmReset">Reset paper account</button>
+        </header>
+        <div class="dk-scroll">
+          <table class="dk-table dk-pos">
+            <thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>Liq.</th><th>PnL</th><th><span class="dk-sr">Action</span></th></tr></thead>
+            <tbody id="pmPos"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <p class="dk-note">Orders here are simulated against live prices and kept in this browser. No funds move.</p>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <a class="foot-brand" href="/" aria-label="Tessera Desk home"><img src="assets/logo-mark.png" alt="" width="352" height="352" /><span class="wordmark">TESSERA DESK</span></a>
+        <span class="foot-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span>
+        <p class="foot-note">Trading involves risk. Nothing on this site is financial advice.</p>
+      </div>
+    </footer>
+  </div>
+
+  <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
+  <script src="markets.js"></script>
+</body>
+</html>

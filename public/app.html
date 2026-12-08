@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Desk — Tessera Desk</title>
-  <meta name="description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
+  <meta name="description" content="Ask the Tessera Desk AI about perps on the Elysium majors. It reads live prices from Hyperliquid." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -17,7 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="desk.css" />
+  <link rel="stylesheet" href="markets.css" />
+  <link rel="stylesheet" href="agent.css" />
 </head>
 <body>
   <div class="site">
@@ -26,93 +27,50 @@
       <nav class="dk-nav" aria-label="Primary">
         <a href="/">Home</a>
         <a href="/app" aria-current="page">Desk</a>
-        <a href="/#markets">Markets</a>
+        <a href="/markets">Markets</a>
         <a href="/#faq">FAQ</a>
       </nav>
     </header>
 
-    <main class="wrap dk" id="home">
+    <main class="wrap dk">
       <section class="dk-hero">
         <div>
-          <h1>Trade the majors.</h1>
-          <p>Go long or short on the majors that trade on Elysium.</p>
+          <h1>Ask the desk.</h1>
+          <p>An AI agent that reads live prices for the Elysium majors and answers your questions about perps.</p>
         </div>
         <dl class="dk-stats">
-          <div><dt>HYPE</dt><dd id="dkHype">&mdash;</dd></div>
-          <div><dt>UBTC</dt><dd id="dkBtc">&mdash;</dd></div>
-          <div><dt>UETH</dt><dd id="dkEth">&mdash;</dd></div>
-          <div><dt>HYPE funding &middot; 1h</dt><dd id="dkFund">&mdash;</dd></div>
+          <div><dt>HYPE</dt><dd id="agHype">&mdash;</dd></div>
+          <div><dt>UBTC</dt><dd id="agBtc">&mdash;</dd></div>
+          <div><dt>UETH</dt><dd id="agEth">&mdash;</dd></div>
+          <div><dt>USOL</dt><dd id="agSol">&mdash;</dd></div>
         </dl>
       </section>
 
-      <article class="dk-panel">
+      <article class="dk-panel ag">
         <header class="dk-h">
-          <h2>Perps &middot; Elysium majors</h2>
-          <span class="dk-tag" title="Orders are simulated against live prices. No funds move.">Paper mode &middot; live prices</span>
+          <h2>AI agent</h2>
+          <span class="dk-tag">Powered by Claude</span>
         </header>
-        <div class="dk-term">
-          <div class="dk-mk">
-            <table class="dk-table">
-              <thead><tr><th>Market</th><th>Mark</th><th>24h</th></tr></thead>
-              <tbody id="pmRows"></tbody>
-            </table>
-          </div>
 
-          <div class="dk-ch">
-            <div class="dk-ch-top">
-              <div><b id="chSym">HYPE-PERP</b><span id="chPx">&mdash;</span><em id="chCh">&mdash;</em></div>
-              <div class="dk-seg" id="chTf">
-                <button type="button" data-tf="1h" aria-pressed="false">1H</button>
-                <button type="button" data-tf="1d" aria-pressed="true">1D</button>
-                <button type="button" data-tf="7d" aria-pressed="false">7D</button>
-              </div>
-            </div>
-            <svg id="chSvg" viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label="Price chart"></svg>
-            <dl class="dk-kv">
-              <div><dt>Open interest</dt><dd id="chOi">&mdash;</dd></div>
-              <div><dt>Volume 24h</dt><dd id="chVol">&mdash;</dd></div>
-              <div><dt>Oracle</dt><dd id="chOr">&mdash;</dd></div>
-              <div><dt>Funding 1h</dt><dd id="chFd">&mdash;</dd></div>
-            </dl>
-          </div>
-
-          <form class="dk-ticket" id="tkForm">
-            <div class="dk-side" id="tkSide">
-              <button type="button" data-side="long" aria-pressed="true">Long</button>
-              <button type="button" data-side="short" aria-pressed="false">Short</button>
-            </div>
-            <label>Margin (USDC)<input id="tkMargin" inputmode="decimal" value="100" autocomplete="off" /></label>
-            <label>Leverage <output id="tkLevO">5&times;</output><input type="range" id="tkLev" min="1" max="25" value="5" /></label>
-            <div class="dk-2">
-              <label>Take profit<input id="tkTp" inputmode="decimal" placeholder="Price" autocomplete="off" /></label>
-              <label>Stop loss<input id="tkSl" inputmode="decimal" placeholder="Price" autocomplete="off" /></label>
-            </div>
-            <dl class="dk-sum">
-              <dt>Size</dt><dd id="tkSize">&mdash;</dd>
-              <dt>Entry (mark)</dt><dd id="tkEntry">&mdash;</dd>
-              <dt>Est. liquidation</dt><dd id="tkLiq">&mdash;</dd>
-              <dt>Fee (0.045%)</dt><dd id="tkFee">&mdash;</dd>
-              <dt>Paper balance</dt><dd id="tkBal">&mdash;</dd>
-            </dl>
-            <button type="submit" class="dk-go" id="tkGo">Open long</button>
-          </form>
+        <div class="ag-log" id="agLog" role="log" aria-live="polite" aria-label="Conversation with the agent">
+          <div class="ag-msg ag-ai">Hi. Ask me about a price, funding, or how a perp trade works. I read live data for HYPE, UBTC, UETH and USOL. I cannot place trades for you.</div>
         </div>
+
+        <div class="ag-chips" id="agChips">
+          <button type="button">What is HYPE funding right now?</button>
+          <button type="button">Explain liquidation price</button>
+          <button type="button">How does leverage change my risk?</button>
+          <button type="button">Which major moved most in 24h?</button>
+        </div>
+
+        <form class="ag-form" id="agForm">
+          <label class="dk-sr" for="agIn">Ask the agent</label>
+          <input id="agIn" placeholder="Ask about a price, funding or a trade&hellip;" autocomplete="off" maxlength="500" />
+          <button type="submit" id="agSend">Ask</button>
+        </form>
       </article>
 
-      <article class="dk-panel">
-        <header class="dk-h">
-          <h2>Positions</h2>
-          <button type="button" class="dk-btn" id="pmReset">Reset paper account</button>
-        </header>
-        <div class="dk-scroll">
-          <table class="dk-table dk-pos">
-            <thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>Liq.</th><th>PnL</th><th><span class="dk-sr">Action</span></th></tr></thead>
-            <tbody id="pmPos"></tbody>
-          </table>
-        </div>
-      </article>
-
-      <p class="dk-note">Orders here are simulated against live prices and kept in this browser. No funds move.</p>
+      <p class="dk-note">Answers are written by AI and can be wrong. This is not financial advice. To place a paper trade, open <a href="/markets">Markets</a>.</p>
     </main>
 
     <footer class="foot">
@@ -124,7 +82,6 @@
     </footer>
   </div>
 
-  <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
-  <script src="desk.js"></script>
+  <script src="agent.js"></script>
 </body>
 </html>

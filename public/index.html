@@ -38,11 +38,11 @@
       <nav class="nav" aria-label="Primary">
         <a class="nav-link is-active" href="/" aria-current="page">Home</a>
         <a class="nav-link" href="/app">Desk</a>
-        <a class="nav-link" href="#markets">Markets</a>
+        <a class="nav-link" href="/markets">Markets</a>
         <a class="nav-link" href="#faq">FAQ</a>
       </nav>
 
-      <a class="sign-in" href="/app">Launch app<span class="dot" aria-hidden="true"></span></a>
+      <a class="sign-in" href="/markets">Launch app<span class="dot" aria-hidden="true"></span></a>
 
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
@@ -57,8 +57,8 @@
         </h1>
 
         <p class="subhead anim" style="--d: 0.28s">
-          Go long or short on the Elysium majors in paper mode, with live
-          prices from Hyperliquid.
+          Ask an AI agent about the Elysium majors, then go long or short
+          in paper mode with live prices.
         </p>
 
         <div class="cta-row anim" style="--d: 0.46s">
@@ -76,8 +76,8 @@
       </dl>
 
       <div class="hud hud-card anim" style="--d: 0.7s">
-        <p class="hud-card-top"><span class="dot" aria-hidden="true"></span>Paper mode</p>
-        <p class="hud-card-text">Live prices.<br />No funds at risk.</p>
+        <p class="hud-card-top"><span class="dot" aria-hidden="true"></span>AI agent</p>
+        <p class="hud-card-text">Reads live prices.<br />You place the trades.</p>
         <span class="hud-ticks" aria-hidden="true"></span>
       </div>
 
@@ -123,6 +123,10 @@
         <h2 class="sec-title rv">What you get<br /><em>on the desk</em></h2>
         <div class="rows">
           <article class="row rv">
+            <div><h3>AI desk</h3><p>Ask an agent about a price, funding or how a trade works. It reads live market data.</p></div>
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11h32v22H22l-8 7v-7H8z"/><path d="M16 19h16M16 25h10"/></svg>
+          </article>
+          <article class="row rv">
             <div><h3>Perps</h3><p>Go long or short on HYPE, UBTC, UETH and USOL with margin and leverage you choose.</p></div>
             <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34V14M14 14l-6 6M14 14l6 6M34 14v20M34 34l-6-6M34 34l6-6"/></svg>
           </article>
@@ -164,7 +168,7 @@
         <article class="who-card rv">
           <span class="pips" aria-hidden="true"><i></i><i></i></span>
           <h3>Testing a plan</h3>
-          <p>Try an entry with a take profit and a stop loss and see how it plays out against live prices.</p>
+          <p>Ask the agent what funding is doing, then try an entry with a take profit and a stop loss.</p>
         </article>
         <article class="who-card rv">
           <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -181,28 +185,36 @@
       <div class="inside">
         <div class="toc">
           <details class="rv" open>
-            <summary><span>Markets</span><b>[ 01 ]</b></summary>
+            <summary><span>AI desk</span><b>[ 01 ]</b></summary>
+            <div class="toc-body">
+              <h4>An agent you can ask</h4>
+              <ul><li>Reads live mark price, funding, open interest and volume</li><li>Explains leverage, liquidation, take profit and stop loss</li><li>Answers in your language</li></ul>
+              <p>It cannot place trades or see your positions. Those stay with you.</p>
+            </div>
+          </details>
+          <details class="rv">
+            <summary><span>Markets</span><b>[ 02 ]</b></summary>
             <div class="toc-body">
               <h4>Perps on the Elysium majors</h4>
               <ul><li>HYPE, UBTC, UETH and USOL</li><li>Mark price, 24h change and funding for each</li><li>Price chart over 1 hour, 1 day or 7 days</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Order ticket</span><b>[ 02 ]</b></summary>
+            <summary><span>Order ticket</span><b>[ 03 ]</b></summary>
             <div class="toc-body">
               <h4>Long or short, your size</h4>
               <ul><li>Margin in USDC and leverage from 1&times; to 25&times;</li><li>Optional take profit and stop loss</li><li>Size, entry, estimated liquidation and fee before you open</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Positions</span><b>[ 03 ]</b></summary>
+            <summary><span>Positions</span><b>[ 04 ]</b></summary>
             <div class="toc-body">
               <h4>Everything you have open</h4>
               <ul><li>Entry, mark, liquidation and profit or loss</li><li>Closes on its own at take profit, stop loss or liquidation</li><li>Close by hand at any time</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Paper account</span><b>[ 04 ]</b></summary>
+            <summary><span>Paper account</span><b>[ 05 ]</b></summary>
             <div class="toc-body">
               <h4>$10,000 USDC to practise with</h4>
               <ul><li>Orders are simulated against live prices</li><li>Kept in this browser; no funds move</li><li>Reset the account whenever you like</li></ul>
@@ -218,10 +230,11 @@
       <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>How it works</p>
       <h2 class="sec-title rv">From idea<br /><em>to position.</em></h2>
       <ol class="steps">
-        <li class="rv"><span class="card-no">01</span><div><h3>Pick a market</h3><p>Choose HYPE, UBTC, UETH or USOL and check its mark, funding and chart.</p></div></li>
-        <li class="rv"><span class="card-no">02</span><div><h3>Choose a side and size</h3><p>Go long or short, enter your margin and set the leverage.</p></div></li>
-        <li class="rv"><span class="card-no">03</span><div><h3>Plan the exit</h3><p>Add a take profit and a stop loss if you want the position to close on its own.</p></div></li>
-        <li class="rv"><span class="card-no">04</span><div><h3>Open and track</h3><p>Open the paper trade and follow its profit or loss under Positions.</p></div></li>
+        <li class="rv"><span class="card-no">01</span><div><h3>Ask the desk</h3><p>Ask the agent about a price, funding or anything you are unsure of.</p></div></li>
+        <li class="rv"><span class="card-no">02</span><div><h3>Pick a market</h3><p>Open Markets and choose HYPE, UBTC, UETH or USOL.</p></div></li>
+        <li class="rv"><span class="card-no">03</span><div><h3>Choose a side and size</h3><p>Go long or short, enter your margin and set the leverage.</p></div></li>
+        <li class="rv"><span class="card-no">04</span><div><h3>Plan the exit</h3><p>Add a take profit and a stop loss if you want the position to close on its own.</p></div></li>
+        <li class="rv"><span class="card-no">05</span><div><h3>Open and track</h3><p>Open the paper trade and follow its profit or loss under Positions.</p></div></li>
       </ol>
     </div>
   </section>
@@ -232,6 +245,8 @@
       <h2 class="sec-title rv">Questions,<br /><em>answered.</em></h2>
       <div class="faq">
         <details class="rv"><summary>Is the desk trading real money?</summary><p>No. The desk runs in paper mode: prices are live, the balance is not real, and no funds move.</p></details>
+        <details class="rv"><summary>What does the AI agent do?</summary><p>It answers questions about perps and reads out live prices, funding, open interest and volume for the four markets. Its answers can be wrong, and they are not financial advice.</p></details>
+        <details class="rv"><summary>Can the agent trade for me?</summary><p>No. It cannot place, change or close trades, and it cannot see your positions.</p></details>
         <details class="rv"><summary>Where do the prices come from?</summary><p>Mark price, funding, open interest and volume are read from Hyperliquid's public API and refreshed every few seconds.</p></details>
         <details class="rv"><summary>Where are my paper trades kept?</summary><p>In this browser only. Clearing your browser data, or using another device, starts a fresh paper account.</p></details>
         <details class="rv"><summary>Do I need a wallet or an account?</summary><p>No. You can open the desk and place paper trades straight away.</p></details>
@@ -253,10 +268,10 @@
     <nav class="mobile-links" aria-label="Mobile">
       <a class="mobile-link is-active" href="/" aria-current="page" style="--i: 0">Home</a>
       <a class="mobile-link" href="/app" style="--i: 1">Desk</a>
-      <a class="mobile-link" href="#markets" style="--i: 2">Markets</a>
+      <a class="mobile-link" href="/markets" style="--i: 2">Markets</a>
       <a class="mobile-link" href="#faq" style="--i: 3">FAQ</a>
     </nav>
-    <a class="mobile-sign-in" href="/app" style="--i: 4">Launch app</a>
+    <a class="mobile-sign-in" href="/markets" style="--i: 4">Launch app</a>
   </div>
 
   <script src="main.js"></script>

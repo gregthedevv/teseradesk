@@ -1,4 +1,4 @@
-/* Tessera Desk — long/short desk for the Elysium majors.
+/* Tessera Desk — Markets page: long/short on the Elysium majors.
    Live prices come from Hyperliquid's public info API. Orders are paper trades kept in this browser. */
 (function () {
   "use strict";

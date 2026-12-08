@@ -37,6 +37,7 @@ const { handleWalletVerify } = await import('./lib/wallet-verify.js');
 const { handleLaunchPrepare, handleLaunchOptions } = await import('./lib/launch-wallet.js');
 const { handleX } = await import('./lib/xauth.js');
 const { handleTrade } = await import('./lib/trade.js');
+const { handleDesk } = await import('./lib/desk-agent.js');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(ROOT, 'public');
@@ -101,6 +102,7 @@ http.createServer(async (req, res) => {
       if (xm) return send(res, await handleX(request, xm[1]), abort);
       if (pathname === '/api/trade' && req.method === 'GET') return send(res, await handleTrade(request), abort);
       if (pathname === '/api/agent' && req.method === 'POST') return send(res, await handleAgent(request, ip), abort);
+      if (pathname === '/api/desk' && req.method === 'POST') return send(res, await handleDesk(request, ip), abort);
       if (pathname === '/api/wallet/verify' && req.method === 'POST') return send(res, await handleWalletVerify(request), abort);
       res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not_found"}');
     }
