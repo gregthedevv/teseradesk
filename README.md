@@ -25,8 +25,7 @@ public/            the website (static HTML, CSS and JS, no build step)
   agent.html  chat.css/.js            Agent (coding) and the chat widget
   markets.html markets.css/.js        Markets (manual paper trading)
   paper.js                            the paper account shared by Desk and Markets
-  gmx.js                              Live mode: builds the GMX (Arbitrum) orders your wallet sends after you approve
-  vendor/ethers.umd.min.js            ethers 6.17 (MIT), loaded only when Live mode is opened
+  hl.js                               Live mode: signs and sends approved orders to Hyperliquid from the browser
   docs.html terms.html privacy.html legal.css
 api/desk.js        Vercel function: POST /api/desk
 lib/auth.js        Google sign-in check (GET/POST /api/auth)

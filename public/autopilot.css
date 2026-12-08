@@ -369,3 +369,46 @@
   border-top: 1px solid var(--line);
   color: var(--muted);
 }
+
+.lv-funds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.lv-funds[hidden] {
+  display: none;
+}
+
+.lv-amt {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lv-amt-in {
+  width: 100%;
+  max-width: 260px;
+  min-height: 44px;
+  margin-top: -4px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #000;
+  font: 500 16px var(--font-sans);
+  color: #fff;
+}
+
+.lv-amt-in:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lv-actions button[data-armed] {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}

@@ -47,7 +47,7 @@
       <p class="legal-date">Docs</p>
       <h1>How Tessera Desk works</h1>
       <p class="legal-lead">One AI agent with two jobs: it trades perps on autopilot in paper mode, and it helps you write code.</p>
-      <p class="legal-short"><b>Paper mode is the default:</b> orders are simulated against live prices and no funds move. The Desk also has an optional <b>Live mode (beta)</b>, where the agent proposes real orders on GMX from your own wallet and nothing is sent until you approve it.</p>
+      <p class="legal-short"><b>Paper mode is the default:</b> orders are simulated against live prices and no funds move. The Desk also has an optional <b>Live mode (beta)</b>, where the agent proposes real orders on your own Hyperliquid account and nothing is sent until you approve it.</p>
 
       <h2>Quick start</h2>
       <ol>
@@ -75,16 +75,17 @@
       <p>The autopilot runs only while the Desk page is open and visible. Closing the tab stops it. Open positions stay open.</p>
 
       <h2>Live mode (beta)</h2>
-      <p>On the Desk, switch from Paper to Live to trade with real funds on GMX, a perpetuals exchange on the Arbitrum network. Orders go straight from your wallet: there is no exchange account to open and no deposit step.</p>
+      <p>On the Desk, switch from Paper to Live to trade your own Hyperliquid account with real funds.</p>
       <ul>
-        <li><b>Connect and sign.</b> Connect your wallet and sign a message to prove it is yours. The wallet is never connected automatically. If it is on another network, the page asks it to switch to Arbitrum.</li>
-        <li><b>What your wallet needs.</b> USDC on Arbitrum for margin, and a little ETH on Arbitrum for network fees and GMX's execution fee.</li>
-        <li><b>The agent proposes, you approve.</b> Each check can produce one proposal showing the market, position size, margin, stop loss and the likely loss if stopped. It expires after 90 seconds. Nothing is sent unless you press Approve and then confirm the transaction in your wallet.</li>
-        <li><b>One transaction, stop loss included.</b> The order and its stop loss (and take profit, if any) are created in the same transaction. GMX executes the order a few seconds later.</li>
-        <li><b>First trade.</b> Your wallet asks once to allow GMX to use your USDC, up to your max margin times your max positions.</li>
-        <li><b>Closing.</b> Closing sends another transaction. The margin and any profit come back to your wallet as USDC.</li>
+        <li><b>Connect and sign.</b> Connect your wallet and sign a message to prove it is yours. The wallet is never connected automatically.</li>
+        <li><b>Turn on live trading.</b> Your wallet signs once to approve a trading key that lives in the open tab. On Hyperliquid this kind of key can place and cancel orders but cannot withdraw. It is gone when you close the tab.</li>
+        <li><b>The agent proposes, you approve.</b> Each check can produce one proposal showing the market, size, margin, stop loss and the likely loss if stopped. It expires after 90 seconds. Nothing is sent unless you press Approve.</li>
+        <li><b>Stop loss as a real order.</b> After an approved order fills, a stop loss is placed on Hyperliquid. If it cannot be placed, the position is closed again straight away.</li>
+        <li><b>Deposit.</b> The Funds box sends USDC from your wallet on the Arbitrum network to Hyperliquid's bridge and it is credited to your Hyperliquid account, usually within a minute. The minimum is 5 USDC: Hyperliquid does not credit smaller amounts and they are lost. You need a little ETH on Arbitrum for gas.</li>
+        <li><b>Withdraw.</b> Your wallet signs a request and Hyperliquid sends the USDC back to that same wallet on Arbitrum in a few minutes, minus Hyperliquid's withdrawal fee. Margin tied up in open positions cannot be withdrawn.</li>
+        <li><b>Order size.</b> Hyperliquid needs at least $10 per order.</li>
       </ul>
-      <p>Live mode is new. Start with a small margin and check your positions and orders on GMX itself.</p>
+      <p>Live mode is new. Start with the smallest size and check your positions and open orders on Hyperliquid itself.</p>
 
       <h2>Agent: coding</h2>
       <p>The <a href="/agent">Agent</a> page is the same AI as a coding assistant. It writes, explains, reviews and debugs code, and puts code in blocks you can copy. It cannot run code, open your files or reach the internet.</p>

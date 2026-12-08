@@ -2,8 +2,8 @@
    On each check the page sends the account and your limits to the agent (/api/desk, mode "autopilot"),
    gets back one decision (open, close or hold) and checks it against your limits again here.
    Paper mode: the decision is applied to the paper account in this browser. No funds move.
-   Live mode: the decision is only SHOWN as a proposal. A real order goes to GMX on Arbitrum (gmx.js)
-   only after you press Approve and confirm the transaction in your wallet. It runs only while this page is open and visible. */
+   Live mode: the decision is only SHOWN as a proposal. A real order is sent to Hyperliquid (hl.js)
+   only after you press Approve. It runs only while this page is open and visible. */
 (function () {
   "use strict";
 
@@ -19,13 +19,14 @@
   var running = false, busy = false, timer = 0;
   var state = loadState();
 
-  // live mode: the signed-in wallet itself, trading on GMX (Arbitrum). There is no exchange account.
-  var GMX = window.TesseraGMX;
+  // live mode: the real Hyperliquid account of the signed-in wallet
+  var HLX = window.TesseraHL;
   var mode = "paper";
-  var live = { user: null, acct: null, error: "" };
+  var live = { user: null, agent: null, acct: null, meta: null, error: "", walletUsdc: null };
+  var moving = false; // a deposit or withdrawal is in progress
   var proposal = null, propTimer = 0, working = false;
   var isLive = function () { return mode === "live"; };
-  var ready = function () { return isLive() && live.user && live.acct && !live.acct.wrongChain; };
+  var ready = function () { return isLive() && live.user && live.agent && live.acct && live.meta; };
 
   function loadState() {
     try {
@@ -143,14 +144,14 @@
   }
 
   function renderLive() {
-    var a = ready() ? live.acct : null, body = g("apPosRows");
+    var a = live.acct, body = g("apPosRows");
     g("apBal").textContent = a ? money(a.free) : "—";
     g("apEq").textContent = a ? money(a.equity) : "—";
     g("apDay").textContent = a ? pct(dayChange()) : "—";
     g("apOpen").textContent = a ? String(a.pos.length) : "—";
     if (!a || !a.pos.length) {
       body.innerHTML = '<tr class="dk-empty"><td colspan="7"></td></tr>';
-      body.querySelector("td").textContent = !live.user ? "Connect your wallet to see your GMX positions." : !a ? (live.error || "Loading your wallet…") : "No open positions.";
+      body.querySelector("td").textContent = !live.user ? "Connect your wallet to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions.";
       return;
     }
     body.textContent = "";
@@ -161,12 +162,10 @@
       var sd = document.createElement("span"); sd.className = "dk-sd " + p.side; sd.textContent = p.side;
       var sm = document.createElement("small"); sm.textContent = " " + p.lev + "×";
       first.appendChild(sd); first.appendChild(document.createTextNode(p.coin)); first.appendChild(sm);
-      cell(p.size ? (+p.size.toPrecision(4)) + " ≈ " + money(p.sizeUsd) : money(p.sizeUsd)); cell(px(p.entry)); cell(px(p.mark || mark(p.coin))); cell(p.sl ? px(p.sl) : "—");
+      cell(String(p.size)); cell(px(p.entry)); cell(px(mark(p.coin))); cell(p.sl ? px(p.sl) : "—");
       cell(signed(p.pnl) + (p.margin ? " (" + pct(p.pnl / p.margin * 100) + ")" : ""), p.pnl >= 0 ? "dk-up" : "dk-down");
       var act = cell(""), btn = document.createElement("button");
-      btn.type = "button"; btn.textContent = "Close"; btn.dataset.closeLive = p.coin; btn.disabled = !p.known || !p.usdcCollateral;
-      if (btn.disabled) btn.title = "Close this position on GMX";
-      act.appendChild(btn);
+      btn.type = "button"; btn.textContent = "Close"; btn.dataset.closeLive = p.coin; btn.disabled = !live.agent; act.appendChild(btn);
       body.appendChild(tr);
     });
   }
@@ -194,7 +193,7 @@
   }
   function pulse() {
     if (document.hidden || busy || working) return;
-    if (isLive()) { refreshLive().then(function () { renderSetup(); render(); }); return; }
+    if (isLive()) { if (moving) return; prices().then(refreshLive).then(function () { renderSetup(); render(); }); return; }
     prices().then(function (ok) { if (!ok) return; acct = Paper.load(); runTriggers(); render(); });
   }
 
@@ -249,56 +248,117 @@
     }).then(function () { busy = false; render(); });
   }
 
-  /* ---------- live mode: wallet and positions ---------- */
+  /* ---------- live mode: account ---------- */
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
   function lvMsg(text) { g("lvMsg").textContent = text || ""; }
-  function short(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
   function friendly(e) {
-    var m = String((e && (e.shortMessage || e.reason || e.message)) || e || "");
-    if (e && (e.code === 4001 || e.code === "ACTION_REJECTED" || /user (rejected|denied)/i.test(m))) return "You cancelled in the wallet. Nothing was sent.";
-    if (/insufficient funds/i.test(m)) return "Not enough ETH on Arbitrum to pay the network and execution fees.";
-    if (/exceeds (balance|allowance)/i.test(m)) return "Not enough USDC, or the USDC allowance was not confirmed.";
-    if (/missing revert data|execution reverted|CALL_EXCEPTION/i.test(m)) return "GMX would reject this transaction, so it was not sent. Nothing left your wallet.";
+    var m = String((e && e.message) || e || "");
+    if (e && e.code === 4001) return "You cancelled in the wallet. Nothing was changed.";
+    if (/insufficient funds/i.test(m)) return "Not enough ETH on Arbitrum to pay for gas.";
+    if (/must deposit/i.test(m)) {
+      // Hyperliquid names the address it read from the signature. If that is not this wallet, the signature did not match.
+      var seen = (m.match(/0x[0-9a-fA-F]{40}/) || [])[0];
+      if (seen && live.user && seen.toLowerCase() !== live.user)
+        return "Hyperliquid could not match the signature to your wallet (it read " + seen.slice(0, 8) + "…, your wallet is " + live.user.slice(0, 8) + "…). Try another wallet app, or tell the site owner.";
+      return "Hyperliquid has no funded account for this wallet (" + (live.user || "").slice(0, 6) + "…" + (live.user || "").slice(-4) + "). Use Deposit below, then try again.";
+    }
+    if (/does not exist/i.test(m)) return "Hyperliquid no longer accepts this tab's trading key. Turn live trading on again.";
+    if (/minimum value/i.test(m)) return "Hyperliquid refused: an order must be worth at least $10.";
+    if (/insufficient margin|not enough margin/i.test(m)) return "Hyperliquid refused: not enough free margin for this order.";
     return m.slice(0, 200) || "Something went wrong.";
   }
-  // In live mode the prices that count are GMX's own, because that is where the order executes.
   function refreshLive() {
-    if (!isLive()) return Promise.resolve();
+    if (!isLive() || !live.user) return Promise.resolve();
     var user = live.user;
-    var p = GMX.prices().then(function (pxs) {
-      MARKETS.forEach(function (m) { var q = pxs[m.coin]; if (q) marks[m.coin] = Number((q.min + q.max) / 2n / (10n ** 22n)) / 1e8; });
-    });
-    if (!user) return p.catch(function () {});
-    if (!window.ethereum) { live.error = "No wallet found in this browser."; return p.catch(function () {}); }
-    return Promise.all([p, GMX.account(window.ethereum, user)]).then(function (r) {
+    var wu = window.ethereum ? HLX.walletUsdc(window.ethereum, user).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([HLX.account(user), HLX.openOrders(user).catch(function () { return []; }), HLX.meta(), wu]).then(function (r) {
       if (live.user !== user) return;
-      live.acct = r[1]; live.error = r[1].wrongChain ? "Switch your wallet to Arbitrum." : "";
-    }).catch(function () { live.acct = null; live.error = "Your wallet or GMX's data service could not be reached. Check your connection."; });
+      live.walletUsdc = r[3];
+      r[0].pos.forEach(function (p) {
+        (r[1] || []).forEach(function (o) { if (o.coin === p.coin && o.isTrigger && o.reduceOnly && /stop/i.test(o.orderType || "")) p.sl = +o.triggerPx; });
+      });
+      live.acct = r[0]; live.meta = r[2]; live.error = "";
+    }).catch(function () { live.error = "Your Hyperliquid account could not be loaded. Check your connection."; });
   }
   function syncUser() {
     var w = wallet();
     if (w === live.user) return;
     if (running && isLive()) stop("Stopped: the wallet changed.");
-    live.user = w; live.acct = null;
+    live.user = w; live.acct = null; live.walletUsdc = null; live.agent = w ? HLX.loadAgent(w) : null;
     if (!isLive()) return;
     renderSetup(); render();
     refreshLive().then(function () { renderSetup(); render(); });
   }
   function renderSetup() {
-    var main = g("lvMain"), tag = g("lvTag"), text = g("lvText"), a = live.acct, on = ready();
-    main.hidden = on || (!!live.user && !a && !live.error);
-    if (!live.user) { tag.textContent = "Off"; main.textContent = "Connect wallet"; text.textContent = "Connect the wallet you want to trade from. You will sign a message to prove it is yours."; }
-    else if (a && a.wrongChain) { tag.textContent = "Wrong network"; main.textContent = "Switch to Arbitrum"; text.textContent = "Wallet " + short(live.user) + " is connected, but on another network. GMX trades on Arbitrum."; }
-    else if (!a) { tag.textContent = "Loading"; main.textContent = "Try again"; text.textContent = live.error || "Reading your wallet…"; }
-    else { tag.textContent = "On · real funds"; text.textContent = "Wallet " + short(live.user) + " on Arbitrum: " + money(a.free) + " USDC and " + a.eth.toFixed(5) + " ETH for fees. Start the autopilot to get proposals."; }
-    tag.className = "dk-tag" + (on ? " ap-on" : "");
+    var main = g("lvMain"), tag = g("lvTag"), text = g("lvText");
+    g("lvOff").hidden = !live.agent;
+    main.hidden = !!live.agent;
+    if (!live.user) { tag.textContent = "Off"; main.textContent = "Connect wallet"; text.textContent = "Connect the wallet that holds your Hyperliquid account. You will sign a message to prove it is yours."; }
+    else if (!live.agent) { tag.textContent = "Wallet connected"; main.textContent = "Turn on live trading"; text.textContent = "Wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " is connected. Turn on live trading to let this tab send the orders you approve."; }
+    else { tag.textContent = HLX.TESTNET ? "On · testnet" : "On · real funds"; text.textContent = "Live trading is on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ". Start the autopilot to get proposals."; }
+    tag.className = "dk-tag" + (live.agent ? " ap-on" : "");
+    g("lvFunds").hidden = !live.user;
+    g("lvWalletUsdc").textContent = live.walletUsdc == null ? "switch to Arbitrum to see" : money(live.walletUsdc);
+    g("lvHlUsdc").textContent = live.acct ? money(live.acct.free) + " free" : "—";
+  }
+
+  /* ---------- live mode: deposit and withdraw ---------- */
+  function fundMsg(t) { g("lvFundMsg").textContent = t || ""; }
+  // Real money: the first tap shows exactly what will happen, the second tap within a few seconds does it.
+  function armed(btn, label, summary) {
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; return true; }
+    btn.dataset.armed = "1"; btn.textContent = "Confirm"; fundMsg(summary);
+    setTimeout(function () { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; fundMsg(""); } }, 6000);
+    return false;
+  }
+  function settle(before, want, tries) { // wait until Hyperliquid shows the changed balance
+    return refreshLive().then(function () {
+      var now = live.acct ? live.acct.free : before;
+      renderSetup(); render();
+      if (want(now) || tries <= 0) return want(now);
+      return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return settle(before, want, tries - 1); });
+    });
+  }
+  function fundsBusy(on) { moving = on; g("lvDeposit").disabled = on; g("lvWithdraw").disabled = on; g("lvAmt").disabled = on; }
+  function doDeposit() {
+    if (moving || working || !live.user || !window.ethereum) return;
+    var text = g("lvAmt").value.trim(), n = parseFloat(text.replace(",", "."));
+    if (!(n >= HLX.MIN_DEPOSIT)) { fundMsg("Enter at least " + HLX.MIN_DEPOSIT + " USDC. Hyperliquid does not credit smaller deposits and they are lost."); return; }
+    if (!armed(g("lvDeposit"), "Deposit", "Send " + text + " USDC from your wallet on Arbitrum to Hyperliquid's bridge (" + HLX.BRIDGE.slice(0, 8) + "…)? Press Confirm, then approve it in your wallet.")) return;
+    var before = live.acct ? live.acct.free : 0;
+    fundsBusy(true);
+    HLX.deposit(window.ethereum, live.user, text, fundMsg).then(function (res) {
+      log("info", "Deposit sent: " + money(res.amount) + " USDC to Hyperliquid (transaction " + res.hash.slice(0, 10) + "…).");
+      fundMsg("Confirmed on Arbitrum. Waiting for Hyperliquid to credit it…");
+      return settle(before, function (v) { return v > before + res.amount * 0.5; }, 24).then(function (ok) {
+        fundMsg(ok ? "Deposit credited. You can turn on live trading now." : "Arbitrum confirmed the transfer, but Hyperliquid has not shown it after two minutes. Check your Hyperliquid account before sending more.");
+        log(ok ? "info" : "err", ok ? "Hyperliquid credited the deposit." : "Deposit not visible on Hyperliquid yet. Check before sending more.");
+        if (ok) g("lvAmt").value = "";
+      });
+    }).catch(function (e) { fundMsg("Deposit not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
+  }
+  function doWithdraw() {
+    if (moving || working || !live.user || !window.ethereum) return;
+    var text = g("lvAmt").value.trim(), n = parseFloat(text.replace(",", ".")), free = live.acct ? live.acct.free : 0;
+    if (!(n >= 2)) { fundMsg("Enter at least 2 USDC."); return; }
+    if (n > free) { fundMsg("You can withdraw up to " + money(free) + " right now. Margin in open positions cannot be withdrawn."); return; }
+    if (!armed(g("lvWithdraw"), "Withdraw", "Withdraw " + text + " USDC from Hyperliquid to your own wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " on Arbitrum? Hyperliquid takes its fee out of this amount. Press Confirm, then sign in your wallet.")) return;
+    fundsBusy(true); fundMsg("Sign the withdrawal in your wallet…");
+    HLX.withdraw(window.ethereum, live.user, text).then(function (res) {
+      log("info", "Withdrawal requested: " + money(res.amount) + " USDC to your wallet on Arbitrum.");
+      fundMsg("Hyperliquid accepted the withdrawal. The USDC should reach your wallet on Arbitrum in a few minutes.");
+      g("lvAmt").value = "";
+      return settle(free, function (v) { return v < free; }, 4);
+    }).catch(function (e) { fundMsg("Withdrawal not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
   }
   function liveMain() {
     if (!live.user) { if (window.TesseraAuth) window.TesseraAuth.open(); return; }
     if (!window.ethereum) { lvMsg("No wallet found in this browser."); return; }
-    var b = g("lvMain"); b.disabled = true; lvMsg("");
-    var job = live.acct && live.acct.wrongChain ? GMX.switchChain(window.ethereum) : Promise.resolve();
-    job.then(refreshLive).catch(function (e) { lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
+    var b = g("lvMain"); b.disabled = true; lvMsg("Approve the trading key in your wallet…");
+    HLX.approveAgent(window.ethereum, live.user).then(function (agent) {
+      live.agent = agent; lvMsg("");
+      log("info", "Live trading turned on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ".");
+    }).catch(function (e) { lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
   }
   function setMode(next) {
     if (next === mode) return;
@@ -309,23 +369,23 @@
     g("apModePaper").setAttribute("aria-pressed", String(!on)); g("apModeLive").setAttribute("aria-pressed", String(on));
     g("lvSetup").hidden = !on; g("apReset").hidden = on;
     g("apNotePaper").hidden = on; g("apNoteLive").hidden = !on;
-    g("apBalLabel").textContent = on ? "USDC in wallet" : "Paper balance";
-    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on GMX from your own wallet. Nothing is sent until you approve" : "The agent watches the Elysium majors and opens and closes paper trades inside the limits you set";
+    g("apBalLabel").textContent = on ? "Free margin" : "Paper balance";
+    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the Elysium majors and opens and closes paper trades inside the limits you set";
     g("apHint").textContent = on ? "Limits are checked in code before a proposal is shown and again before an approved order is sent. Stop the autopilot to change them." : "Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.";
     Array.prototype.forEach.call(document.querySelectorAll("[data-sym]"), function (el) { el.textContent = on ? el.dataset.sym : market(el.dataset.sym).sym; });
-    if (on) { live.user = null; live.acct = null; syncUser(); renderSetup(); GMX.load().catch(function () { lvMsg("The wallet library could not be downloaded. Check your connection and reload."); }); }
+    if (on) { live.user = null; syncUser(); renderSetup(); }
     render(); pulse();
   }
 
   /* ---------- live mode: one check → one proposal ---------- */
   function checkLive(L) {
     if (proposal || working) return Promise.resolve(); // one proposal at a time
-    return refreshLive().then(function () {
+    return prices().then(refreshLive).then(function () {
       if (!ready()) { stop("Stopped: live trading is not ready. " + (live.error || "")); return; }
       var a = live.acct, change = dayChange();
-      if (change <= -L.stopPct) { stop("Stopped: your wallet and positions are down " + Math.abs(change).toFixed(2) + "% today, past your " + L.stopPct + "% limit."); return; }
+      if (change <= -L.stopPct) { stop("Stopped: your account is down " + Math.abs(change).toFixed(2) + "% today, past your " + L.stopPct + "% limit."); return; }
       var pos = a.pos.filter(function (p) { return market(p.coin); }).map(function (p, i) {
-        return { id: i + 1, coin: p.coin, side: p.side, size: p.size, entry: p.entry, margin: p.margin, lev: Math.max(1, Math.round(p.lev)), liq: p.liq, sl: p.sl || null };
+        return { id: i + 1, coin: p.coin, side: p.side, size: p.size, entry: p.entry, margin: p.margin, lev: p.lev, liq: p.liq, sl: p.sl || null };
       });
       return fetch("/api/desk", {
         method: "POST", headers: { "content-type": "application/json" },
@@ -342,31 +402,28 @@
       }).catch(function () { log("err", "The agent could not be reached, so this check was skipped."); });
     });
   }
-  // Checks a decision against the limits, the wallet and GMX's price. Returns a plan, or a string saying why not.
-  var MIN_MARGIN = 2; // USDC. GMX's own minimum is lower, but below this the fees outweigh the trade
+  // Checks a decision against the limits and the real account. Returns a plan, or a string saying why not.
   function plan(d, L) {
-    var a = live.acct, mid = mark(d.coin);
-    if (!GMX.MARKETS[d.coin] || !(mid > 0)) return "there is no GMX price for that market.";
+    var a = live.acct, m = live.meta[d.coin], mid = mark(d.coin);
+    if (!m || !(mid > 0)) return "there is no live price for that market.";
     if (d.action === "close") {
       var p = a.pos.filter(function (x) { return x.coin === d.coin; })[0];
-      if (!p) return "that position is no longer open.";
-      if (!p.usdcCollateral) return "that position does not use USDC as margin, so close it on GMX.";
-      return { action: "close", coin: d.coin, side: p.side, sizeUsd: p.sizeUsd, mid: mid, pos: p };
+      return p ? { action: "close", coin: d.coin, side: p.side, size: p.size, mid: mid, m: m } : "that position is no longer open.";
     }
     var side = d.side === "short" ? "short" : d.side === "long" ? "long" : null, dir = side === "long" ? 1 : -1;
     if (!market(d.coin) || !side || L.markets.indexOf(d.coin) < 0) return "the market or side is outside your limits.";
     if (a.pos.length >= L.maxPos) return "you are already at your maximum of " + L.maxPos + " open positions.";
     if (a.pos.some(function (x) { return x.coin === d.coin; })) return "there is already a position in " + d.coin + ".";
-    var margin = Math.floor(Math.min(L.maxMargin, Number(d.margin) || 0) * 100) / 100, lev = Math.min(L.maxLev, Math.max(1, Math.round(Number(d.leverage) || 1)));
+    var margin = Math.min(L.maxMargin, Number(d.margin) || 0), lev = Math.min(L.maxLev, m.maxLeverage || L.maxLev, Math.max(1, Math.round(Number(d.leverage) || 1)));
     var sl = Number(d.stop_loss) || 0, tp = Number(d.take_profit) || 0;
-    if (!(margin >= MIN_MARGIN)) return "the margin is below " + money(MIN_MARGIN) + ".";
-    if (margin > a.free) return "there is not enough USDC in your wallet (" + money(a.free) + ").";
-    if (!(a.eth > 0.0002)) return "your wallet needs a little ETH on Arbitrum for fees.";
+    if (!(margin > 0)) return "the agent gave no margin.";
+    if (margin > a.free) return "there is not enough free margin (" + money(a.free) + ").";
     if (!(sl > 0) || (sl - mid) * dir >= 0) return "the stop loss is missing or on the wrong side of the price.";
-    if (Math.abs(mid - sl) / mid * lev >= 0.8) return "the stop loss is too far away for " + lev + "× leverage: the position would be liquidated first.";
     if (tp && (tp - mid) * dir <= 0) tp = 0;
-    var sizeUsd = margin * lev;
-    return { action: "open", coin: d.coin, side: side, lev: lev, margin: margin, sizeUsd: sizeUsd, mid: mid, sl: sl, tp: tp, loss: Math.abs(mid - sl) / mid * sizeUsd };
+    var size = HLX.floorSz(margin * lev / mid, m.szDecimals);
+    if (!(size > 0) || size * mid < 10.2) return "the order would be below Hyperliquid's $10 minimum.";
+    return { action: "open", coin: d.coin, side: side, lev: lev, margin: margin, size: size, mid: mid, m: m,
+      sl: HLX.roundPx(sl, m.szDecimals), tp: tp ? HLX.roundPx(tp, m.szDecimals) : 0, loss: Math.abs(mid - sl) * size };
   }
   function propose(d, L) {
     if (!d || !d.action || d.action === "hold") return log("hold", (d && d.reason) || "Held.");
@@ -375,9 +432,9 @@
     if (typeof pl === "string") return log("err", "Not proposed: " + pl);
     proposal = { d: d, L: L, until: Date.now() + 90000 };
     var rows = pl.action === "open"
-      ? [["Action", "Open " + pl.side], ["Market", pl.coin + "/USD on GMX"], ["Position size", money(pl.sizeUsd)], ["Margin from wallet", money(pl.margin) + " USDC at " + pl.lev + "×"],
-         ["Price now", px(pl.mid)], ["Stop loss", px(pl.sl)], ["Take profit", pl.tp ? px(pl.tp) : "none"], ["Loss if stopped", "about " + money(pl.loss) + " plus fees"]]
-      : [["Action", "Close " + pl.side], ["Market", pl.coin + "/USD on GMX"], ["Position size", money(pl.sizeUsd)], ["Price now", px(pl.mid)]];
+      ? [["Action", "Open " + pl.side], ["Market", pl.coin + " perp"], ["Size", pl.size + " " + pl.coin + " ≈ " + money(pl.size * pl.mid)], ["Margin", money(pl.size * pl.mid / pl.lev) + " at " + pl.lev + "×"],
+         ["Price now", px(pl.mid)], ["Stop loss", px(pl.sl)], ["Take profit", pl.tp ? px(pl.tp) : "none"], ["Loss if stopped", "about " + money(pl.loss)]]
+      : [["Action", "Close " + pl.side], ["Market", pl.coin + " perp"], ["Size", pl.size + " " + pl.coin + " ≈ " + money(pl.size * pl.mid)], ["Price now", px(pl.mid)]];
     var dl = g("lvPropDl"); dl.textContent = "";
     rows.forEach(function (r) {
       var w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -387,7 +444,7 @@
     g("lvPropWhy").textContent = "Why: " + (d.reason || "no reason given");
     g("lvPropMsg").textContent = ""; g("lvApprove").disabled = false; g("lvSkip").disabled = false;
     g("lvProp").hidden = false;
-    log("prop", "Proposed: " + (pl.action === "open" ? "open " + pl.side + " " + pl.coin + " " + pl.lev + "×, " + money(pl.sizeUsd) : "close " + pl.side + " " + pl.coin) + ". Waiting for you.");
+    log("prop", "Proposed: " + (pl.action === "open" ? "open " + pl.side + " " + pl.coin + " " + pl.lev + "×, about " + money(pl.size * pl.mid) : "close " + pl.side + " " + pl.coin) + ". Waiting for you.");
     clearInterval(propTimer); propTimer = setInterval(tickProposal, 1000); tickProposal();
     try { g("lvProp").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
   }
@@ -403,57 +460,60 @@
   }
 
   /* ---------- live mode: sending what you approved ---------- */
-  function sendOpen(pl, reason, say) {
-    return GMX.open(window.ethereum, { account: live.user, coin: pl.coin, isLong: pl.side === "long", margin: pl.margin, lev: pl.lev, sl: pl.sl, tp: pl.tp,
-      allowance: (state.limits ? state.limits.maxMargin * state.limits.maxPos : pl.margin) }, say).then(function (res) {
-      log("open", "Order sent to GMX: " + pl.side + " " + pl.coin + " " + pl.lev + "×, " + money(pl.sizeUsd) + ", stop loss " + px(pl.sl) + (pl.tp ? ", take profit " + px(pl.tp) : "") + " (transaction " + res.hash.slice(0, 10) + "…).");
-      if (reason) log("info", "Why: " + reason);
-      say("Waiting for GMX to execute the order…");
-      return GMX.waitFor(live.user, pl.coin, true, 60000).then(function (seen) {
-        if (seen) log("info", "GMX executed the order. The " + pl.coin + " position is open with its stop loss.");
-        else log("err", "GMX has not shown the " + pl.coin + " position after a minute. It may still execute, or GMX cancelled it and returned your USDC. Its stop-loss order may still be listed on GMX: check and cancel it there.");
-      });
-    });
-  }
-  function sendClose(pl, why, say) {
-    return GMX.close(window.ethereum, live.user, pl.pos, say).then(function (res) {
-      log("close", "Close sent to GMX: " + pl.side + " " + pl.coin + " (" + why + ", transaction " + res.hash.slice(0, 10) + "…).");
-      say("Waiting for GMX to execute the close…");
-      return GMX.waitFor(live.user, pl.coin, false, 60000).then(function (gone) {
-        if (gone) log("info", "GMX closed the " + pl.coin + " position. The USDC is back in your wallet.");
-        else log("err", "GMX still shows the " + pl.coin + " position after a minute. Check on GMX.");
-      });
-    });
-  }
   function approve() {
     if (!proposal || working || !ready()) return;
-    var d = proposal.d, L = proposal.L, out = g("lvPropMsg"), say = function (t) { out.textContent = t; };
+    var d = proposal.d, L = proposal.L, out = g("lvPropMsg");
     working = true; g("lvApprove").disabled = true; g("lvSkip").disabled = true; g("lvPropTime").textContent = "Sending";
-    say("Checking the price again…");
-    refreshLive().then(function () {
-      if (!ready()) throw new Error("Not sent: " + (live.error || "your wallet is not ready."));
-      var pl = plan(d, L); // prices and the wallet may have moved since the proposal was shown
+    out.textContent = "Checking the price again…";
+    prices().then(refreshLive).then(function () {
+      var pl = plan(d, L); // prices and the account may have moved since the proposal was shown
       if (typeof pl === "string") throw new Error("Not sent: " + pl);
-      return pl.action === "close" ? sendClose(pl, "approved by you", say) : sendOpen(pl, d.reason, say);
+      if (pl.action === "close") return sendClose(pl, "approved by you");
+      out.textContent = "Setting leverage…";
+      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev).then(function () {
+        out.textContent = "Sending the order…";
+        return HLX.marketOrder(live.agent, pl.m, pl.side === "long", pl.size, pl.mid, 0.01, false);
+      }).then(function (fill) {
+        log("open", "Opened " + pl.side + " " + pl.coin + " " + pl.lev + "×: " + fill.size + " at " + px(fill.px) + " (real order).");
+        out.textContent = "Placing the stop loss…";
+        return HLX.protect(live.agent, pl.m, pl.side === "long", fill.size, pl.sl, pl.tp).then(function () {
+          log("info", "Stop loss placed at " + px(pl.sl) + (pl.tp ? ", take profit at " + px(pl.tp) : "") + ". Why: " + (d.reason || ""));
+        }, function (e) {
+          // a position without a stop loss is not allowed: close it again straight away
+          log("err", "The stop loss could not be placed (" + friendly(e) + "). Closing the position again.");
+          return HLX.marketOrder(live.agent, pl.m, pl.side !== "long", fill.size, pl.mid, 0.03, true).then(function () {
+            log("close", "Closed " + pl.coin + " again because it had no stop loss.");
+          }, function (e2) {
+            log("err", "IMPORTANT: " + pl.coin + " is open WITHOUT a stop loss and could not be closed (" + friendly(e2) + "). Close it by hand now.");
+          });
+        });
+      });
     }).catch(function (e) {
       var msg = friendly(e);
-      log("err", /^Not sent/.test(msg) ? msg : "Order not sent: " + msg);
+      if (/does not exist/i.test(String(e && e.message))) { HLX.forgetAgent(); live.agent = null; if (running) stop("Stopped: " + msg); renderSetup(); }
+      log("err", /^Not sent/.test(msg) ? msg : "Order failed: " + msg);
     }).then(function () {
       working = false; clearProposal();
       return refreshLive();
-    }).then(function () { renderSetup(); render(); });
+    }).then(render);
+  }
+  function sendClose(pl, why) {
+    return HLX.marketOrder(live.agent, pl.m, pl.side !== "long", pl.size, pl.mid, 0.02, true).then(function (fill) {
+      log("close", "Closed " + pl.side + " " + pl.coin + " (" + why + "): " + fill.size + " at " + px(fill.px) + " (real order).");
+      return HLX.cancelTriggers(live.agent, live.user, pl.coin, pl.m).catch(function () {
+        log("err", "The leftover stop orders for " + pl.coin + " could not be cancelled. Check your open orders on Hyperliquid.");
+      });
+    });
   }
   function closeLive(coin, why) {
     if (working || !ready()) return;
     working = true;
-    refreshLive().then(function () {
-      if (!ready()) throw new Error(live.error || "your wallet is not ready.");
+    prices().then(refreshLive).then(function () {
       var pl = plan({ action: "close", coin: coin }, state.limits || readLimits());
       if (typeof pl === "string") throw new Error(pl);
-      toast("Confirm the close in your wallet.");
-      return sendClose(pl, why, function () {});
-    }).catch(function (e) { log("err", "Close not sent: " + friendly(e)); toast("Close not sent: " + friendly(e)); })
-      .then(function () { working = false; return refreshLive(); }).then(function () { renderSetup(); render(); });
+      return sendClose(pl, why);
+    }).catch(function (e) { log("err", "Close failed: " + friendly(e)); toast("Close failed: " + friendly(e)); })
+      .then(function () { working = false; return refreshLive(); }).then(render);
   }
 
   /* ---------- start / stop ---------- */
@@ -464,7 +524,7 @@
   function start() {
     var L = readLimits();
     if (!L.markets.length) return toast("Pick at least one market.");
-    if (isLive() && !ready()) return toast("Connect your wallet on Arbitrum first.");
+    if (isLive() && !ready()) return toast("Turn on live trading first.");
     state.limits = L; saveState(); writeLimits(L);
     running = true; lockLimits(true);
     setStatus("Running · every " + L.every + " min", "ap-on");
@@ -509,6 +569,9 @@
   g("apModePaper").addEventListener("click", function () { setMode("paper"); });
   g("apModeLive").addEventListener("click", function () { setMode("live"); });
   g("lvMain").addEventListener("click", liveMain);
+  g("lvOff").addEventListener("click", function () { if (running) stop(); HLX.forgetAgent(); live.agent = null; lvMsg("Live trading is off in this tab. Orders already on Hyperliquid, including stop losses, stay there."); renderSetup(); render(); });
+  g("lvDeposit").addEventListener("click", doDeposit);
+  g("lvWithdraw").addEventListener("click", doWithdraw);
   g("lvApprove").addEventListener("click", approve);
   g("lvSkip").addEventListener("click", function () { if (proposal && !working) { log("hold", "You skipped the proposal."); clearProposal(); } });
   document.addEventListener("tessera-auth", syncUser);

@@ -71,14 +71,30 @@
         <div class="lv-body">
           <p id="lvText"></p>
           <ul class="lv-facts">
-            <li>Orders go to GMX on Arbitrum, straight from your wallet. There is no account to open and no deposit</li>
-            <li>The agent only proposes. Nothing is sent until you press Approve and confirm in your wallet</li>
-            <li>Your wallet needs USDC for margin and a little ETH on Arbitrum for fees</li>
+            <li>Orders are placed on Hyperliquid with real funds from your own account. You can deposit and withdraw right here</li>
+            <li>The agent only proposes. Nothing is sent until you press Approve</li>
+            <li>Your wallet signs once to allow a trading key that lives in this tab. The key can trade but cannot withdraw</li>
           </ul>
           <div class="lv-actions">
             <button type="button" class="ap-toggle" id="lvMain">Connect wallet</button>
+            <button type="button" class="dk-btn" id="lvOff" hidden>Turn off live trading</button>
           </div>
           <p class="lv-msg" id="lvMsg" role="status" aria-live="polite"></p>
+          <div class="lv-funds" id="lvFunds" hidden>
+            <p class="ap-sub">Funds</p>
+            <dl class="lv-dl">
+              <div><dt>In wallet (Arbitrum)</dt><dd id="lvWalletUsdc">&mdash;</dd></div>
+              <div><dt>On Hyperliquid</dt><dd id="lvHlUsdc">&mdash;</dd></div>
+            </dl>
+            <label class="lv-amt" for="lvAmt">Amount (USDC)</label>
+            <input class="lv-amt-in" id="lvAmt" inputmode="decimal" autocomplete="off" placeholder="10" maxlength="16" />
+            <div class="lv-actions">
+              <button type="button" class="dk-btn" id="lvDeposit">Deposit</button>
+              <button type="button" class="dk-btn" id="lvWithdraw">Withdraw</button>
+            </div>
+            <p class="ap-hint">Deposit sends USDC from your wallet on Arbitrum to Hyperliquid's bridge. Minimum 5 USDC: a smaller amount is lost. You also need a little ETH on Arbitrum for gas. Withdraw sends USDC back to this same wallet on Arbitrum in a few minutes; Hyperliquid takes a withdrawal fee out of the amount.</p>
+            <p class="lv-msg" id="lvFundMsg" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </article>
 
@@ -165,7 +181,7 @@
       </article>
 
       <p class="dk-note" id="apNotePaper">Paper mode: every order here is simulated against live prices and kept in this browser. No funds move. The autopilot runs only while this page is open and visible, its decisions are made by AI and can lose, and none of this is financial advice. To trade the same account by hand, open <a href="/markets">Markets</a>.</p>
-      <p class="dk-note" id="apNoteLive" hidden>Live mode (beta): approved orders are real and go to GMX on Arbitrum from your own wallet. You can lose money. The agent's proposals are made by AI and can be wrong, and none of this is financial advice. Proposals appear only while this page is open and visible. The stop loss is created in the same transaction as the order and stays on GMX if you close this page. Each order pays GMX and network fees.</p>
+      <p class="dk-note" id="apNoteLive" hidden>Live mode (beta): approved orders are real and are placed on Hyperliquid from your own account. You can lose money. The agent's proposals are made by AI and can be wrong, and none of this is financial advice. Proposals appear only while this page is open and visible. Stop losses are placed as orders on Hyperliquid and stay there if you close this page.</p>
     </main>
 
     <footer class="foot">
@@ -180,7 +196,7 @@
 
   <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
   <script src="paper.js"></script>
-  <script src="gmx.js"></script>
+  <script src="hl.js"></script>
   <script src="chat.js"></script>
   <script src="/auth.js"></script>
   <script src="autopilot.js"></script>
