@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Markets — Tessera Desk</title>
-  <meta name="description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
+  <meta name="description" content="Go long or short on the majors by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="/favicon.png" />
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tessera Desk" />
   <meta property="og:title" content="Markets — Tessera Desk" />
-  <meta property="og:description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
+  <meta property="og:description" content="Go long or short on the majors by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
   <meta property="og:url" content="https://tesseradesk.app/markets" />
   <meta property="og:image" content="https://tesseradesk.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="markets.css" />
+  <link rel="stylesheet" href="autopilot.css" />
   <link rel="stylesheet" href="/auth.css" />
 </head>
 <body>
@@ -56,10 +57,35 @@
         </dl>
       </section>
 
+      <div class="lv-mode" role="group" aria-label="Account">
+        <button type="button" id="mkModePaper" aria-pressed="true">Paper</button>
+        <button type="button" id="mkModeLive" aria-pressed="false">Live <small>beta</small></button>
+      </div>
+
+      <article class="dk-panel lv-setup" id="mkSetup" hidden>
+        <header class="dk-h">
+          <h2>Live trading</h2>
+          <span class="dk-tag" id="mkTag">Off</span>
+        </header>
+        <div class="lv-body">
+          <p id="mkText"></p>
+          <ul class="lv-facts">
+            <li>Orders are placed on Hyperliquid with real funds from your own account. Deposit and withdraw on the <a href="/app">Desk</a> page</li>
+            <li>Nothing is sent until you press Confirm on the order</li>
+            <li>Your wallet signs once to allow a trading key that lives in this tab. The key can trade but cannot withdraw</li>
+          </ul>
+          <div class="lv-actions">
+            <button type="button" class="ap-toggle" id="mkMain">Connect wallet</button>
+            <button type="button" class="dk-btn" id="mkOff" hidden>Turn off live trading</button>
+          </div>
+          <p class="lv-msg" id="mkMsg" role="status" aria-live="polite"></p>
+        </div>
+      </article>
+
       <article class="dk-panel">
         <header class="dk-h">
-          <h2>Perps &middot; Elysium majors</h2>
-          <span class="dk-tag" title="Orders are simulated against live prices. No funds move.">Paper mode &middot; live prices</span>
+          <h2>Perps &middot; majors</h2>
+          <span class="dk-tag" id="pmTag">Paper mode &middot; live prices</span>
         </header>
         <div class="dk-term">
           <div class="dk-mk">
@@ -103,8 +129,9 @@
               <dt>Entry (mark)</dt><dd id="tkEntry">&mdash;</dd>
               <dt>Est. liquidation</dt><dd id="tkLiq">&mdash;</dd>
               <dt>Fee (0.045%)</dt><dd id="tkFee">&mdash;</dd>
-              <dt>Paper balance</dt><dd id="tkBal">&mdash;</dd>
+              <dt id="tkBalL">Paper balance</dt><dd id="tkBal">&mdash;</dd>
             </dl>
+            <p class="lv-msg" id="tkMsg" role="status" aria-live="polite"></p>
             <button type="submit" class="dk-go" id="tkGo">Open long</button>
           </form>
         </div>
@@ -123,7 +150,7 @@
         </div>
       </article>
 
-      <p class="dk-note">Orders here are simulated against live prices and kept in this browser. No funds move.</p>
+      <p class="dk-note" id="pmNote">Orders here are simulated against live prices and kept in this browser. No funds move.</p>
     </main>
 
     <footer class="foot">
@@ -138,6 +165,7 @@
 
   <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
   <script src="paper.js"></script>
+  <script src="hl.js"></script>
   <script src="markets.js"></script>
   <script src="/auth.js"></script>
 </body>

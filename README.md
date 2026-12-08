@@ -13,7 +13,7 @@ and nothing is sent to an exchange or a blockchain.
 | `/` | Home: hero, live markets, what the agent does, FAQ |
 | `/app` | **Desk**: the autopilot. Set limits, press Start, read each decision |
 | `/agent` | **Agent**: the same AI as a coding assistant |
-| `/markets` | **Markets**: trade the same paper account by hand (HYPE, UBTC, UETH, USOL perps) |
+| `/markets` | **Markets**: trade by hand (HYPE, BTC, ETH, SOL perps): the same paper account, or Live mode on your own Hyperliquid account |
 | `/docs`, `/terms`, `/privacy` | Docs and legal |
 
 ## Layout
@@ -23,7 +23,7 @@ public/            the website (static HTML, CSS and JS, no build step)
   index.html  styles.css  main.js     home
   app.html    autopilot.css/.js       Desk (autopilot)
   agent.html  chat.css/.js            Agent (coding) and the chat widget
-  markets.html markets.css/.js        Markets (manual paper trading)
+  markets.html markets.css/.js        Markets (manual trading: paper, or Live through hl.js)
   paper.js                            the paper account shared by Desk and Markets
   hl.js                               Live mode: signs and sends approved orders to Hyperliquid from the browser
   docs.html terms.html privacy.html legal.css

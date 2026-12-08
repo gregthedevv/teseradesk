@@ -580,3 +580,29 @@
     letter-spacing: 0.12em;
   }
 }
+
+/* ---------- Live mode on Markets ---------- */
+.dk-go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dk-pos button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dk-pos button[data-armed] {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.dk-ticket .lv-msg {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.lv-facts a {
+  color: #fff;
+}
