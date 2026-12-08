@@ -568,7 +568,7 @@ body.menu-open {
   color: #fff;
 }
 
-/* --- Agent desk concept (simulated): particle stream, stats, roster, heatmap, log --- */
+/* --- Live markets: particle stream, prices, 24h moves, heat grid, feed (data from Hyperliquid) --- */
 .od {
   padding-top: 0;
   --od-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -588,25 +588,6 @@ body.menu-open {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.od-label {
-  position: absolute;
-  left: var(--pad-x);
-  top: 22px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 6px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.75);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
 }
 
 .od-tag {
@@ -707,7 +688,7 @@ body.menu-open {
 
 .od-roster li {
   display: grid;
-  grid-template-columns: 76px 1fr auto;
+  grid-template-columns: 96px 1fr auto;
   align-items: center;
   gap: 10px;
 }
