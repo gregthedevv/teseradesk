@@ -1215,11 +1215,8 @@ body.menu-open {
 
 .foot-brand img {
   display: block;
-  width: 84px;
-  height: 84px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  object-fit: cover;
+  width: 64px;
+  height: 64px;
 }
 
 .foot-links {
