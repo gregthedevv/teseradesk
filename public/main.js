@@ -182,7 +182,6 @@
       return "$" + (v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? (v / 1e3).toFixed(0) + "K" : v.toFixed(0));
     }
     function chg(c) { var x = ctx[c]; return x && x.prev ? (x.mark / x.prev - 1) * 100 : null; }
-    function prem(c) { var x = ctx[c]; return x && x.oracle ? (x.mark / x.oracle - 1) * 100 : null; }
     function fund(c) { var x = ctx[c]; return x && fin(x.fund) ? x.fund * 100 : null; }
 
     /* build the panels once */
@@ -200,13 +199,29 @@
       ro.appendChild(li);
       bar[m.coin] = li.querySelector("i"); pill[m.coin] = li.querySelector(".od-pill");
     });
-    var rows = [["24h", chg, 6], ["funding", fund, 0.01], ["premium", prem, 0.15]];
+    /* short-window moves come from the prices this page has collected; each mark is kept for ~2 minutes */
+    var hist = {};
+    function remember(coin, mark, t) {
+      var h = hist[coin] || (hist[coin] = []);
+      h.push({ t: t, m: mark });
+      while (h.length && t - h[0].t > 130000) h.shift();
+    }
+    function since(ms) {
+      return function (coin) {
+        var h = hist[coin], x = ctx[coin];
+        if (!h || !x) return null;
+        var want = Date.now() - ms, ref = null;
+        for (var i = 0; i < h.length; i++) { if (h[i].t <= want + 1500) ref = h[i]; else break; }
+        return ref && Date.now() - ref.t < ms * 2.2 ? (x.mark / ref.m - 1) * 100 : null; // null until enough history
+      };
+    }
+    var rows = [["10s", since(10000), 0.04, 3], ["1m", since(60000), 0.15, 3], ["24h", chg, 6, 2], ["funding", fund, 0.01, 4]];
     heat.appendChild(document.createElement("span"));
     MARKETS.forEach(function (m) { var s = document.createElement("span"); s.className = "od-h"; s.textContent = m.sym; heat.appendChild(s); });
     rows.forEach(function (r) {
       var s = document.createElement("span"); s.textContent = r[0]; heat.appendChild(s);
       MARKETS.forEach(function (m) {
-        var c = document.createElement("span"); c.className = "od-c"; heat.appendChild(c);
+        var c = document.createElement("span"); c.className = "od-c"; c.textContent = "\u2014"; heat.appendChild(c);
         cells[r[0] + m.coin] = c;
       });
     });
@@ -227,12 +242,16 @@
         if (fin(c) && (!worst || c < worst.c)) worst = { m: m, c: c };
         rows.forEach(function (r) {
           var v = r[1](m.coin), el = cells[r[0] + m.coin];
-          if (!fin(v)) { el.style.background = "#1f1f1f"; el.title = ""; return; }
-          var a = Math.min(1, Math.abs(v) / r[2]), al = (0.2 + a * 0.8).toFixed(2);
+          if (!fin(v)) { el.style.background = "#1f1f1f"; el.style.color = ""; el.textContent = "\u2014"; return; }
+          var a = Math.min(1, Math.abs(v) / r[2]), al = 0.2 + a * 0.8, text = pct(v, r[3]);
           el.style.background = a < 0.03 ? "#1f1f1f"
-            : v > 0 ? "rgba(255,255,255," + al + ")"
-            : "repeating-linear-gradient(45deg, rgba(154,154,154," + al + ") 0 2px, #000 2px 5px)";
-          el.title = m.sym + " " + r[0] + " " + pct(v, r[0] === "funding" ? 4 : 2);
+            : v > 0 ? "rgba(255,255,255," + al.toFixed(2) + ")"
+            : "repeating-linear-gradient(45deg, rgba(154,154,154," + (al * 0.55).toFixed(2) + ") 0 2px, #000 2px 5px)";
+          el.style.color = v > 0 && a >= 0.03 && al > 0.5 ? "#000" : "#fff";
+          if (el.textContent !== text) {
+            el.textContent = text;
+            if (!reduceMotion) { el.classList.remove("od-tick"); void el.offsetWidth; el.classList.add("od-tick"); }
+          }
         });
       });
       if (flow && best) $("odTag1").textContent = best.m.sym + "-PERP · " + price(ctx[best.m.coin].mark) + " · " + pct(best.c);
@@ -261,6 +280,7 @@
             if (!MARKETS.some(function (m) { return m.coin === u.name; })) return;
             var c = ctxs[i];
             ctx[u.name] = { mark: +c.markPx, oracle: +c.oraclePx, prev: +c.prevDayPx, vol: +c.dayNtlVlm, oi: +c.openInterest * +c.markPx, fund: +c.funding };
+            remember(u.name, +c.markPx, Date.now());
           });
           var first = !loaded;
           render(); feed();
@@ -289,6 +309,18 @@
       size(); init();
       window.addEventListener("resize", function () { size(); init(); if (reduceMotion) still(); });
     }
+    MARKETS.forEach(function (m) {
+      var now = Date.now();
+      fetch(HL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin: m.coin, interval: "1m", startTime: now - 240000, endTime: now } }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (rows) {
+          var k = rows[rows.length - 2]; // the candle that closed about a minute ago
+          if (!k || !(+k.c > 0)) return;
+          var h = hist[m.coin] || (hist[m.coin] = []);
+          h.unshift({ t: Math.min(+k.T || now - 60000, now - 55000), m: +k.c });
+        })
+        .catch(function () {});
+    });
     refresh();
 
     var every = function (fn, ms) { setInterval(function () { if (visible && !document.hidden) fn(); }, ms); };

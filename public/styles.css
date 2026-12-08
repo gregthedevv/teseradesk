@@ -746,10 +746,32 @@ body.menu-open {
 }
 
 .od-heat .od-c {
-  height: 22px;
-  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 3px;
   background: #1f1f1f;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  overflow: hidden;
   transition: background 0.5s;
+}
+
+.od-heat .od-c[style*="color: rgb(0, 0, 0)"] {
+  text-shadow: none;
+  font-weight: 600;
+}
+
+.od-heat .od-c.od-tick {
+  animation: odTick 0.7s ease-out;
+}
+
+@keyframes odTick {
+  from { box-shadow: 0 0 0 1px #fff, 0 0 12px rgba(255, 255, 255, 0.6); }
+  to { box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }
 }
 
 .od-heat .od-h {
