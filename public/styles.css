@@ -20,6 +20,14 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad-x: clamp(26px, 3.8vw, 54px);
   --pad-y: clamp(22px, 3.4vh, 34px);
+  /* keep a landscape composition even in a tall, wide window (phone "desktop site") */
+  --stage-h: min(100vh, max(64vw, 540px));
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --stage-h: min(100dvh, max(64vw, 540px));
+  }
 }
 
 *,
@@ -36,7 +44,8 @@ body {
 }
 
 body {
-  position: relative;
+  display: flex;
+  align-items: center;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -66,6 +75,14 @@ button {
   background: #fff;
 }
 
+.stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: var(--stage-h);
+  overflow: hidden;
+}
+
 /* ---------- Background layers ---------- */
 .grid-bg {
   position: absolute;
@@ -84,7 +101,7 @@ button {
   right: 0;
   bottom: 0;
   z-index: 0;
-  width: min(60vw, 108vh);
+  width: min(60%, calc(var(--stage-h) * 1.08));
   pointer-events: none;
   -webkit-mask-image: radial-gradient(ellipse 62% 70% at 58% 46%, #000 52%, transparent 100%), linear-gradient(transparent 7%, #000 24%);
   -webkit-mask-composite: source-in;
@@ -127,8 +144,7 @@ button {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   padding: var(--pad-y) var(--pad-x);
   overflow: hidden;
 }
@@ -279,18 +295,6 @@ button {
   max-width: min(680px, 62%);
 }
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(14px, 2.4vh, 24px);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
 .headline {
   margin: 0;
   font-family: var(--font-display);
@@ -318,6 +322,7 @@ button {
   font-size: clamp(14.5px, 1.25vw, 17px);
   line-height: 1.6;
   color: var(--soft);
+  text-shadow: 0 0 10px #000, 0 0 22px #000;
 }
 
 .cta {
@@ -663,6 +668,16 @@ body.menu-open .header {
 }
 
 @media (max-width: 720px) {
+  :root {
+    --stage-h: 100vh;
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --stage-h: 100dvh;
+    }
+  }
+
   .nav,
   .sign-in,
   .hud-card,
