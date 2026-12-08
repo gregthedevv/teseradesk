@@ -13,20 +13,10 @@
     { coin: "ETH", sym: "UETH", name: "Unit Ethereum", ico: "Ξ" },
     { coin: "SOL", sym: "USOL", name: "Unit Solana", ico: "S" }
   ];
-  var FEE = 0.00045, MMR = 0.5; // liquidation estimate: loss reaches most of the initial margin
-  var KEY = "tessera-paper-v1", OLD_KEY = "inkbot-paper-v1";
+  var Paper = window.TesseraPaper;
   var ctx = {}, sel = "HYPE", side = "long", tf = "1d";
-  var acct = load();
-
-  function read(key) {
-    try {
-      var a = JSON.parse(localStorage.getItem(key));
-      if (a && Array.isArray(a.pos) && isFinite(a.bal)) return a;
-    } catch (e) {}
-    return null;
-  }
-  function load() { return read(KEY) || read(OLD_KEY) || { bal: 10000, pos: [] }; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(acct)); } catch (e) {} }
+  var acct = Paper.load();
+  function save() { Paper.save(acct); }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -125,11 +115,7 @@
   }
 
   function calc() {
-    var margin = num(g("tkMargin").value), lev = +g("tkLev").value, m = mark(sel);
-    if (!margin || margin <= 0 || !m) return null;
-    var notional = margin * lev, size = notional / m, dir = side === "long" ? 1 : -1;
-    var liq = m * (1 - dir * (1 / lev) * (1 - MMR * 0.2));
-    return { margin: margin, lev: lev, notional: notional, size: size, entry: m, liq: liq, fee: notional * FEE };
+    return Paper.calc(mark(sel), num(g("tkMargin").value), +g("tkLev").value, side);
   }
 
   function ticket() {
@@ -149,37 +135,24 @@
     e.preventDefault();
     var c = calc(), m = market(sel);
     if (!c) return toast("Enter a margin amount. Prices may still be loading.");
-    if (c.margin + c.fee > acct.bal) return toast("Not enough paper balance for this order.");
-    var tp = num(g("tkTp").value), sl = num(g("tkSl").value), dir = side === "long" ? 1 : -1;
-    if (tp && (tp - c.entry) * dir <= 0) return toast("Take profit must be " + (side === "long" ? "above" : "below") + " the entry price.");
-    if (sl && (sl - c.entry) * dir >= 0) return toast("Stop loss must be " + (side === "long" ? "below" : "above") + " the entry price.");
-    acct.bal -= c.margin + c.fee;
-    acct.pos.unshift({ id: Date.now(), coin: sel, sym: m.sym, side: side, size: c.size, entry: c.entry, margin: c.margin, lev: c.lev, liq: c.liq, tp: tp, sl: sl });
+    var p = Paper.open(acct, m, side, c, num(g("tkTp").value), num(g("tkSl").value));
+    if (typeof p === "string") return toast(p);
     save(); positions(); ticket(); chart();
-    toast("Paper " + side + " opened: " + c.size.toPrecision(4) + " " + m.sym + " at " + px(c.entry) + " (" + c.lev + "×).");
+    toast("Paper " + side + " opened: " + c.size.toPrecision(4) + " " + m.sym + " at " + px(c.entry) + " (" + c.lev + "\u00d7).");
   }
 
-  function pnl(p) { var m = mark(p.coin); return m ? (m - p.entry) * p.size * (p.side === "long" ? 1 : -1) : 0; }
+  function pnl(p) { return Paper.pnl(p, mark(p.coin)); }
 
   function close(id, why) {
-    var i = -1;
-    acct.pos.forEach(function (p, k) { if (p.id === id) i = k; });
-    if (i < 0) return;
-    var p = acct.pos[i], m = mark(p.coin) || p.entry, v = pnl(p);
-    var fee = p.size * m * FEE, ret = Math.max(0, p.margin + v - fee);
-    acct.bal += ret; acct.pos.splice(i, 1);
+    var hit = acct.pos.filter(function (p) { return p.id === id; })[0];
+    if (!hit) return;
+    var r = Paper.close(acct, id, mark(hit.coin));
     save(); positions(); ticket(); chart();
-    toast(p.sym + " " + p.side + " closed" + (why ? " (" + why + ")" : "") + ": " + (v >= 0 ? "+" : "−") + "$" + Math.abs(v).toFixed(2) + ".");
+    toast(r.p.sym + " " + r.p.side + " closed" + (why ? " (" + why + ")" : "") + ": " + (r.pnl >= 0 ? "+" : "\u2212") + "$" + Math.abs(r.pnl).toFixed(2) + ".");
   }
 
   function checkTriggers() {
-    acct.pos.slice().forEach(function (p) {
-      var m = mark(p.coin); if (!m) return;
-      var dir = p.side === "long" ? 1 : -1;
-      if ((m - p.liq) * dir <= 0) close(p.id, "liquidated");
-      else if (p.tp && (m - p.tp) * dir >= 0) close(p.id, "take profit");
-      else if (p.sl && (m - p.sl) * dir <= 0) close(p.id, "stop loss");
-    });
+    Paper.triggers(acct, mark).forEach(function (t) { close(t.id, t.why); });
   }
 
   function positions() {
@@ -190,7 +163,7 @@
     }
     body.innerHTML = acct.pos.map(function (p) {
       var v = pnl(p), r = v / p.margin * 100, sd = p.side === "short" ? "short" : "long";
-      return '<tr><td><span class="dk-sd ' + sd + '">' + sd + "</span>" + esc(p.sym) + " <small>" + esc(p.lev) + "×</small></td><td>" + (+p.size).toPrecision(4) +
+      return '<tr><td><span class="dk-sd ' + sd + '">' + sd + "</span>" + esc(p.sym) + " <small>" + esc(p.lev) + "×" + (p.by === "autopilot" ? " · autopilot" : "") + "</small></td><td>" + (+p.size).toPrecision(4) +
         "</td><td>" + px(p.entry) + "</td><td>" + px(mark(p.coin)) + "</td><td>" + px(p.liq) +
         '</td><td class="' + (v >= 0 ? "dk-up" : "dk-down") + '">' + (v >= 0 ? "+" : "−") + "$" + Math.abs(v).toFixed(2) + " <small>(" + pct(r) + ")</small></td>" +
         '<td><button type="button" data-close="' + (+p.id) + '">Close</button></td></tr>';
@@ -225,9 +198,14 @@
     var b = e.target.closest("button[data-close]"); if (b) close(+b.dataset.close);
   });
   g("pmReset").addEventListener("click", function () {
-    acct = { bal: 10000, pos: [] };
+    acct = Paper.fresh();
     save(); positions(); ticket(); chart();
     toast("Paper account reset to $10,000 USDC.");
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (e.key !== Paper.KEY) return;
+    acct = Paper.load(); positions(); ticket();
   });
 
   rows(); positions(); ticket(); refresh(); chart();

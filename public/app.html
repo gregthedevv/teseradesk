@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Desk — Tessera Desk</title>
-  <meta name="description" content="Ask the Tessera Desk AI about perps on the Elysium majors. It reads live prices from Hyperliquid." />
+  <meta name="description" content="The Tessera agent trades perps on autopilot in paper mode, inside limits you set, with live prices from Hyperliquid." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -18,7 +18,8 @@
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="markets.css" />
-  <link rel="stylesheet" href="agent.css" />
+  <link rel="stylesheet" href="chat.css" />
+  <link rel="stylesheet" href="autopilot.css" />
 </head>
 <body>
   <div class="site">
@@ -27,42 +28,84 @@
       <nav class="dk-nav" aria-label="Primary">
         <a href="/">Home</a>
         <a href="/app" aria-current="page">Desk</a>
+        <a href="/agent">Agent</a>
         <a href="/markets">Markets</a>
-        <a href="/#faq">FAQ</a>
       </nav>
     </header>
 
     <main class="wrap dk">
       <section class="dk-hero">
         <div>
-          <h1>Ask the desk.</h1>
-          <p>An AI agent that reads live prices for the Elysium majors and answers your questions about perps.</p>
+          <h1>Autopilot.</h1>
+          <p>The agent watches the Elysium majors and opens and closes paper trades inside the limits you set.</p>
         </div>
         <dl class="dk-stats">
-          <div><dt>HYPE</dt><dd id="agHype">&mdash;</dd></div>
-          <div><dt>UBTC</dt><dd id="agBtc">&mdash;</dd></div>
-          <div><dt>UETH</dt><dd id="agEth">&mdash;</dd></div>
-          <div><dt>USOL</dt><dd id="agSol">&mdash;</dd></div>
+          <div><dt>Paper balance</dt><dd id="apBal">&mdash;</dd></div>
+          <div><dt>Equity</dt><dd id="apEq">&mdash;</dd></div>
+          <div><dt>Today</dt><dd id="apDay">&mdash;</dd></div>
+          <div><dt>Open</dt><dd id="apOpen">&mdash;</dd></div>
         </dl>
       </section>
 
+      <article class="dk-panel">
+        <header class="dk-h">
+          <h2>Autopilot</h2>
+          <span class="ap-head"><span class="dk-tag" id="apStatus">Off</span><button type="button" class="ap-toggle" id="apToggle" aria-pressed="false">Start autopilot</button></span>
+        </header>
+        <div class="ap-grid">
+          <form class="ap-limits" id="apForm">
+            <p class="ap-sub">Your limits</p>
+            <label>Max margin per trade (USDC)<input id="apMargin" inputmode="decimal" value="100" autocomplete="off" /></label>
+            <label>Max leverage <output id="apLevO">3&times;</output><input type="range" id="apLev" min="1" max="25" value="3" /></label>
+            <label>Max open positions
+              <select id="apPos"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+            </label>
+            <label>Stop for the day if equity falls by (%)<input id="apStop" inputmode="decimal" value="5" autocomplete="off" /></label>
+            <label>Check every
+              <select id="apEvery"><option value="1">1 minute</option><option value="2" selected>2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option></select>
+            </label>
+            <fieldset class="ap-mk">
+              <legend>Markets</legend>
+              <label><input type="checkbox" value="HYPE" checked /> HYPE</label>
+              <label><input type="checkbox" value="BTC" checked /> UBTC</label>
+              <label><input type="checkbox" value="ETH" checked /> UETH</label>
+              <label><input type="checkbox" value="SOL" checked /> USOL</label>
+            </fieldset>
+            <p class="ap-hint">Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.</p>
+          </form>
+          <div class="ap-feed">
+            <p class="ap-sub">Decisions</p>
+            <ol class="ap-log" id="apLog" aria-live="polite"></ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="dk-panel">
+        <header class="dk-h">
+          <h2>Positions</h2>
+          <button type="button" class="dk-btn" id="apReset">Reset paper account</button>
+        </header>
+        <div class="dk-scroll">
+          <table class="dk-table dk-pos">
+            <thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>Stop</th><th>PnL</th><th><span class="dk-sr">Action</span></th></tr></thead>
+            <tbody id="apPosRows"></tbody>
+          </table>
+        </div>
+      </article>
+
       <article class="dk-panel ag">
         <header class="dk-h">
-          <h2>AI agent</h2>
+          <h2>Ask the agent</h2>
           <span class="dk-tag">Powered by Claude</span>
         </header>
-
         <div class="ag-log" id="agLog" role="log" aria-live="polite" aria-label="Conversation with the agent">
-          <div class="ag-msg ag-ai">Hi. Ask me about a price, funding, or how a perp trade works. I read live data for HYPE, UBTC, UETH and USOL. I cannot place trades for you.</div>
+          <div class="ag-msg ag-ai">Ask me about a price, funding, or how a perp trade works. I read live data for HYPE, UBTC, UETH and USOL.</div>
         </div>
-
         <div class="ag-chips" id="agChips">
           <button type="button">What is HYPE funding right now?</button>
           <button type="button">Explain liquidation price</button>
           <button type="button">How does leverage change my risk?</button>
-          <button type="button">Which major moved most in 24h?</button>
         </div>
-
         <form class="ag-form" id="agForm">
           <label class="dk-sr" for="agIn">Ask the agent</label>
           <input id="agIn" placeholder="Ask about a price, funding or a trade&hellip;" autocomplete="off" maxlength="500" />
@@ -70,7 +113,7 @@
         </form>
       </article>
 
-      <p class="dk-note">Answers are written by AI and can be wrong. This is not financial advice. To place a paper trade, open <a href="/markets">Markets</a>.</p>
+      <p class="dk-note">Paper mode: every order here is simulated against live prices and kept in this browser. No funds move. The autopilot runs only while this page is open and visible, its decisions are made by AI and can lose, and none of this is financial advice. To trade the same account by hand, open <a href="/markets">Markets</a>.</p>
     </main>
 
     <footer class="foot">
@@ -82,6 +125,9 @@
     </footer>
   </div>
 
-  <script src="agent.js"></script>
+  <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
+  <script src="paper.js"></script>
+  <script src="chat.js"></script>
+  <script src="autopilot.js"></script>
 </body>
 </html>

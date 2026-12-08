@@ -130,6 +130,7 @@ body.menu-open {
   object-fit: cover;
   object-position: 50% 30%;
   filter: contrast(1.15);
+  transform: scaleX(-1); /* face right */
 }
 
 /* square mosaic over the portrait */
@@ -1373,7 +1374,7 @@ body.menu-open .header {
 
   .hero {
     align-items: flex-end;
-    padding-bottom: 14px;
+    padding-bottom: calc(var(--stage-h) * 0.13);
   }
 
   .hero-copy {

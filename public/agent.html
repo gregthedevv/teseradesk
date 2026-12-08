@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Agent — Tessera Desk</title>
+  <meta name="description" content="The Tessera agent as a coding assistant: write, explain, review and debug code." />
+
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://teseradesk.vercel.app/agent" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="markets.css" />
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="site">
+    <header class="dk-top wrap">
+      <a class="wordmark" href="/" aria-label="Tessera Desk home">TESSERA DESK</a>
+      <nav class="dk-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/app">Desk</a>
+        <a href="/agent" aria-current="page">Agent</a>
+        <a href="/markets">Markets</a>
+      </nav>
+    </header>
+
+    <main class="wrap dk">
+      <section class="dk-hero">
+        <div>
+          <h1>Code with the agent.</h1>
+          <p>The same agent, as a coding assistant. Ask it to write, explain, review or debug code.</p>
+        </div>
+      </section>
+
+      <article class="dk-panel ag ag-code">
+        <header class="dk-h">
+          <h2>Coding agent</h2>
+          <span class="dk-tag">Powered by Claude</span>
+        </header>
+        <div class="ag-log" id="agLog" role="log" aria-live="polite" aria-label="Conversation with the coding agent">
+          <div class="ag-msg ag-ai">Tell me what you want to build or paste the code you are stuck on. I answer with code you can copy. I cannot run code or open your files from here.</div>
+        </div>
+        <div class="ag-chips" id="agChips">
+          <button type="button">Write a JavaScript function that formats a price with commas</button>
+          <button type="button">Explain what async and await do</button>
+          <button type="button">Make a simple HTML page with a dark theme</button>
+        </div>
+        <form class="ag-form" id="agForm">
+          <label class="dk-sr" for="agIn">Message the coding agent</label>
+          <textarea id="agIn" rows="1" placeholder="Describe the code you need, or paste code&hellip;" maxlength="8000"></textarea>
+          <button type="submit" id="agSend">Send</button>
+        </form>
+      </article>
+
+      <p class="dk-note">Answers are written by AI and can contain mistakes. Read and test code before you rely on it. Press Enter to send, Shift and Enter for a new line.</p>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <a class="foot-brand" href="/" aria-label="Tessera Desk home"><img src="assets/logo-mark.png" alt="" width="352" height="352" /><span class="wordmark">TESSERA DESK</span></a>
+        <span class="foot-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span>
+        <p class="foot-note">Trading involves risk. Nothing on this site is financial advice.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="chat.js"></script>
+  <script>
+    TesseraChat.mount({ mode: "code", log: document.getElementById("agLog"), form: document.getElementById("agForm"), input: document.getElementById("agIn"), send: document.getElementById("agSend"), chips: document.getElementById("agChips") });
+  </script>
+</body>
+</html>

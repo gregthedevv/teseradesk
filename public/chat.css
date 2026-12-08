@@ -1,4 +1,4 @@
-/* Tessera Desk — the AI desk page (/app). Builds on styles.css and markets.css. */
+/* Tessera Desk — chat with the agent (Desk and Agent pages). Builds on styles.css and markets.css. */
 
 .ag {
   display: flex;
@@ -146,4 +146,95 @@
     animation: none;
     content: "...";
   }
+}
+
+/* code in replies */
+.ag-msg pre {
+  position: relative;
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #000;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ag-msg pre:last-child {
+  margin-bottom: 0;
+}
+
+.ag-msg code {
+  font: 13px/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: #fff;
+}
+
+.ag-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 -11px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: #101010;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.ag-lang + pre {
+  border-radius: 0 0 8px 8px;
+}
+
+.ag-lang button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.ag-lang button:hover {
+  background: #fff;
+  color: #000;
+}
+
+.ag-code .ag-log {
+  height: clamp(340px, 58vh, 680px);
+}
+
+.ag-code .ag-msg {
+  max-width: min(820px, 96%);
+}
+
+.ag-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 200px;
+  padding: 13px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: #000;
+  font: 400 16px/1.4 var(--font-sans);
+  color: #fff;
+  resize: vertical;
+}
+
+.ag-form textarea::placeholder {
+  color: var(--muted);
+}
+
+.ag-form textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
