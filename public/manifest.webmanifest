@@ -1,7 +1,7 @@
 {
   "name": "Tessera Desk",
   "short_name": "Tessera Desk",
-  "description": "One AI agent that trades perps on autopilot in paper mode and helps you write code.",
+  "description": "One AI agent that trades perps on autopilot, in paper mode or live on your own Hyperliquid account, and helps you write code.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

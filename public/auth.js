@@ -169,16 +169,24 @@
     if (user() || failed) return open();
     if (P && st().ready) { wantOpen = false; return P.login(); }
     wantOpen = true; open(); // shows "still loading"; Privy's window opens as soon as it is ready
+    loadPrivy();
   }
 
   /* ---------- Privy bundle ---------- */
   function onPrivy() {
     P = window.TesseraPrivy || P;
+    if (P && st().ready) { try { if (st().authenticated) localStorage.setItem(REMEMBER, "1"); else localStorage.removeItem(REMEMBER); } catch (e) {} }
     if (wantOpen && P && st().ready && !st().authenticated) { wantOpen = false; close(); P.login(); }
     announce();
   }
+  // The sign-in bundle is large. It is fetched straight away only where it is needed: on the trading pages, and for
+  // someone who was signed in on their last visit. Everyone else gets it when they press Sign.
+  var REMEMBER = "tessera-signed-v1", asked = false;
+  function wasSignedIn() { try { return localStorage.getItem(REMEMBER) === "1"; } catch (e) { return false; } }
   function loadPrivy() {
     if (window.TesseraPrivy) return onPrivy();
+    if (asked) return;
+    asked = true;
     var s = document.createElement("script");
     s.src = "/privy.js"; s.async = true;
     s.onload = onPrivy;
@@ -201,5 +209,5 @@
     provider: function () { return st().address ? st().provider : null; }
   };
   paint();
-  loadPrivy();
+  if (/^\/(app|markets)(\.html)?\/?$/.test(location.pathname) || wasSignedIn()) loadPrivy();
 })();

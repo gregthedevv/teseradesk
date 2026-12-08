@@ -1,10 +1,11 @@
 # Tessera Desk
 
-One AI agent with two jobs: it trades perps on autopilot in **paper mode**, and it helps you write code.
+One AI agent with two jobs: it trades perps on autopilot (paper mode by default, **Live mode** on the user's own Hyperliquid account), and it helps you write code.
 Live at [tesseradesk.app](https://tesseradesk.app).
 
 Paper mode means every order is simulated against live prices and kept in the visitor's browser. No funds move,
-and nothing is sent to an exchange or a blockchain.
+and nothing is sent to an exchange or a blockchain. In Live mode the browser signs and sends orders the user approved
+straight to Hyperliquid (`public/hl.js`); the site never holds funds or keys.
 
 ## Pages
 

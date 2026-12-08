@@ -230,7 +230,7 @@
           var first = !loaded;
           render(); feed(); tabTick();
           if (first) { feed(); feed(); feed(); }
-          foot.textContent = "Live prices, funding, open interest and volume from Hyperliquid. The desk itself runs in paper mode.";
+          foot.textContent = "Live prices, funding, open interest and volume from Hyperliquid. The desk runs in paper mode by default; Live mode trades your own Hyperliquid account.";
         })
         .catch(function () {
           if (!Object.keys(ctx).length) {
@@ -298,7 +298,7 @@
     /* rotating note */
     var notes = [
       ["Live marks", "Prices, funding and open interest come from Hyperliquid."],
-      ["Paper mode", "The desk runs on a paper balance, so no funds are at risk."],
+      ["Paper first", "Start on a paper balance with no funds at risk. Go live when you choose."],
       ["Both directions", "Open a long or a short with the margin and leverage you pick."],
       ["Plan the exit", "Set a take profit and a stop loss on every position."]
     ], ni = 0;
