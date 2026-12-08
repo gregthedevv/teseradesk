@@ -370,41 +370,6 @@ body.menu-open {
   margin-top: clamp(16px, 2.8vh, 28px);
 }
 
-.avail {
-  position: relative;
-  margin: 0;
-  padding: 2px 0 2px 34px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-}
-
-.avail span {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 9.5px;
-  color: var(--muted);
-}
-
-/* corner bracket + dot */
-.avail::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 18px;
-  height: 100%;
-  background:
-    linear-gradient(#fff, #fff) 0 0 / 7px 1px no-repeat,
-    linear-gradient(#fff, #fff) 0 0 / 1px 7px no-repeat,
-    linear-gradient(#fff, #fff) 100% 100% / 7px 1px no-repeat,
-    linear-gradient(#fff, #fff) 100% 100% / 1px 7px no-repeat,
-    radial-gradient(circle, #fff 2.5px, transparent 3px) 50% 50% / 8px 8px no-repeat;
-  opacity: 0.8;
-}
-
 /* ---------- HUD details ---------- */
 .hud {
   position: absolute;
@@ -493,48 +458,6 @@ body.menu-open {
 .spark.s1 { left: 44%; top: 24%; }
 .spark.s2 { left: 50%; bottom: 22%; width: 9px; height: 9px; animation-delay: 0.9s; }
 .spark.s3 { right: 1%; top: 12%; width: 11px; height: 11px; animation-delay: 1.7s; }
-
-/* ---------- Bottom bar ---------- */
-.bar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: clamp(10px, 1.6vh, 16px);
-  border-top: 1px solid var(--line);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.bar-left {
-  display: flex;
-  gap: 22px;
-}
-
-.bar-mid::after {
-  content: "\2193";
-  margin-left: 10px;
-  letter-spacing: 0;
-}
-
-.bar a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--soft);
-  transition: color 0.25s ease;
-}
-
-.bar a:hover {
-  color: #fff;
-}
-
-.bar-right {
-  color: #fff;
-}
 
 /* ---------- Sections below the hero ---------- */
 .wrap {
@@ -1216,7 +1139,7 @@ body.menu-open .header {
     }
   }
 
-  .nav, .sign-in, .hud-card, .hud-data, .bar .bar-mid, .spark.s2 {
+  .nav, .sign-in, .hud-card, .hud-data, .spark.s2 {
     display: none;
   }
 
