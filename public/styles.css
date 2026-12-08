@@ -1215,17 +1215,39 @@ body.menu-open {
 
 .foot-social {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+}
+
+/* phones: the X and Telegram buttons sit on the same line as the TESSERA DESK wordmark */
+@media (max-width: 720px) {
+  .foot-brand {
+    order: 1;
+  }
+
+  .foot-social {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .foot-links {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .foot-note {
+    order: 4;
+  }
 }
 
 .soc {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 14px;
   color: #fff;
   transition: background 0.25s ease, color 0.25s ease;
 }
