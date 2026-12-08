@@ -4,13 +4,13 @@
    Email and Google users get a wallet made by Privy ("embedded"); wallet users keep their own wallet. */
 import { createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import { PrivyProvider, usePrivy, useWallets, useExportWallet } from "@privy-io/react-auth";
 import { arbitrum } from "viem/chains";
 
 const APP_ID = "cmxevlxmj00gz0glg20mkkads"; // public identifier of the Privy app, not a secret
 
 const state = { ready: false, authenticated: false, address: null, embedded: false, email: null, provider: null, error: "" };
-const api = { login: null, logout: null };
+const api = { login: null, logout: null, exportWallet: null };
 let stamp = "";
 
 function publish(next) {
@@ -24,8 +24,10 @@ function publish(next) {
 function Bridge() {
   const { ready, authenticated, user, login, logout } = usePrivy();
   const { wallets, ready: walletsReady } = useWallets();
+  const { exportWallet } = useExportWallet();
   api.login = login;
   api.logout = logout;
+  api.exportWallet = exportWallet;
 
   useEffect(() => {
     let stale = false;
@@ -55,7 +57,12 @@ function Bridge() {
 window.TesseraPrivy = {
   state,
   login() { if (api.login) api.login(); },
-  logout() { return api.logout ? api.logout() : Promise.resolve(); }
+  logout() { return api.logout ? api.logout() : Promise.resolve(); },
+  // Opens Privy's own window showing the private key of the wallet made for this account. This site never sees the key.
+  exportWallet() {
+    if (!api.exportWallet || !state.embedded || !state.address) return Promise.reject(new Error("no embedded wallet"));
+    return Promise.resolve(api.exportWallet({ address: state.address }));
+  }
 };
 
 const host = document.createElement("div");

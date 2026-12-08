@@ -135,6 +135,17 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u.address).then(done, bad); else bad();
       });
       body.appendChild(copy);
+      if (u.embedded) {
+        var exp = el("button", "au-btn", "Export wallet key");
+        exp.type = "button";
+        exp.addEventListener("click", function () {
+          if (!P || !P.exportWallet) { msg("Export is not ready yet. Try again in a moment", true); return; }
+          close(); // Privy shows the key in its own window
+          P.exportWallet().catch(function () { open(); msg("The key could not be shown. Try again", true); });
+        });
+        body.appendChild(exp);
+        body.appendChild(el("p", "au-note", "Export shows this wallet's private key so you can import it into a wallet app such as MetaMask and move your funds anywhere. Anyone who has the key controls the wallet: never share it, and Tessera Desk will never ask for it"));
+      }
       body.appendChild(el("p", "au-note", u.embedded
         ? "This wallet was made for your account and only you can sign with it. To trade live, send USDC and a little ETH (for gas) on the Arbitrum network to this address, then use Deposit on the Desk page"
         : "This is your own wallet. Live trading uses the Hyperliquid account of this address"));
