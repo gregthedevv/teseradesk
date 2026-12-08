@@ -22,6 +22,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    /* A wide but tall window (a phone showing the desktop site) gets the phone layout, scaled up. */
+    (function () {
+      var d = document.documentElement;
+      function fit() {
+        var w = window.innerWidth, h = window.innerHeight;
+        var tall = w > 720 && h > w * 1.15;
+        d.classList.toggle("tall", tall);
+        d.style.setProperty("--z", tall ? (w / 390).toFixed(4) : "1");
+      }
+      fit();
+      window.addEventListener("resize", fit);
+    })();
+  </script>
 </head>
 <body>
   <div class="stage">
@@ -48,7 +62,6 @@
     </header>
 
     <main class="hero">
-      <canvas class="chart-bg" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <h1 class="headline">
           <span class="headline-line l1">Your Trading Desk</span>
@@ -65,7 +78,12 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
         </a>
 
-        <p class="avail anim" style="--d: 0.5s"><span>Runs on</span>Elysium</p>
+        <div class="media-row anim" style="--d: 0.5s">
+          <video class="hero-video" autoplay muted loop playsinline preload="metadata" width="576" height="510" aria-label="Animated candlestick chart showing a trend line, a breakout and a retest">
+            <source src="assets/chart.mp4" type="video/mp4" />
+          </video>
+          <p class="avail"><span>Runs on</span>Elysium</p>
+        </div>
       </div>
 
       <dl class="hud hud-data anim" style="--d: 0.62s">
