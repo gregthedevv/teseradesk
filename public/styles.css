@@ -1210,13 +1210,13 @@ body.menu-open {
 .foot-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .foot-brand img {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: 44px;
+  height: 44px;
 }
 
 .foot-links {
