@@ -5,4 +5,4 @@ node_modules/
 .vercel/
 *.log
 .DS_Store
-public/privy.js
+public/privy/

@@ -1,5 +1,5 @@
 /* Tessera Desk — the Sign button and the account window, on every page.
-   Signing in is handled by Privy (email, Google or a wallet), loaded from /privy.js.
+   Signing in is handled by Privy (email, Google or a wallet), loaded from /privy/privy.js.
    Email and Google accounts get a wallet made for them by Privy; wallet accounts keep their own wallet.
    Signing in on its own does nothing with funds: live trading still needs its own approval on the Desk. */
 (function () {
@@ -188,7 +188,7 @@
     if (asked) return;
     asked = true;
     var s = document.createElement("script");
-    s.src = "/privy.js"; s.async = true;
+    s.type = "module"; s.src = "/privy/privy.js";
     s.onload = onPrivy;
     s.onerror = function () { failed = true; announce(); };
     document.head.appendChild(s);
@@ -211,5 +211,14 @@
     provider: function () { return st().address ? st().provider : null; }
   };
   paint();
-  if (/^\/(app|markets)(\.html)?\/?$/.test(location.pathname) || wasSignedIn()) loadPrivy();
+  // Fetched once the page itself has finished loading and the browser is idle, so it never competes with the page.
+  // Pressing Sign before that fetches it at once.
+  function whenIdle(fn) {
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 2500 }); else setTimeout(fn, 600); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+  }
+  if (/^\/(app|markets)(\.html)?\/?$/.test(location.pathname) || wasSignedIn()) whenIdle(loadPrivy);
+  else whenIdle(function () { // warm the browser's cache without running anything, so the first press of Sign is quick
+    var l = document.createElement("link"); l.rel = "modulepreload"; l.href = "/privy/privy.js"; document.head.appendChild(l);
+  });
 })();

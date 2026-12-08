@@ -1,5 +1,5 @@
 /* Tessera Desk — sign-in through Privy (email, Google or a wallet).
-   This file is bundled into public/privy.js by `npm run build` (build.mjs). It mounts Privy's own sign-in
+   This file is bundled into public/privy/ by `npm run build` (build.mjs). It mounts Privy's own sign-in
    window and hands the signed-in wallet to the plain scripts on the page through window.TesseraPrivy.
    Email and Google users get a wallet made by Privy ("embedded"); wallet users keep their own wallet. */
 import { createElement, useEffect } from "react";

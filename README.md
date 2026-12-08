@@ -29,7 +29,7 @@ public/            the website (static HTML, CSS and JS, no build step)
   hl.js                               Live mode: signs and sends approved orders to Hyperliquid from the browser
   docs.html terms.html privacy.html legal.css
 api/desk.js        Vercel function: POST /api/desk
-src/privy.js       sign-in through Privy; `npm run build` bundles it into public/privy.js (Vercel does this on deploy)
+src/privy.js       sign-in through Privy; `npm run build` bundles it into public/privy/ (Vercel does this on deploy)
 build.mjs          the build script (esbuild)
 lib/desk-agent.js  the agent: modes "autopilot", "code" and "ask"
 server.js          run everything locally with `npm install && npm run build && npm start`

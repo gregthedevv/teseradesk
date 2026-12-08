@@ -1262,6 +1262,13 @@ a.soc:focus-visible {
   outline-offset: 2px;
 }
 
+.soc svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
 .soc-off {
   border-style: dashed;
   color: #6f6f6f;
