@@ -48,6 +48,7 @@ button.mobile-sign-in {
 
 html.au-open {
   overflow: hidden;
+  padding-right: var(--au-gap, 0px);
 }
 
 .au {
@@ -64,12 +65,21 @@ html.au-open {
   display: none;
 }
 
+.au:not([hidden]) {
+  animation: au-fade 0.18s ease both;
+}
+
+@keyframes au-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a plain dark layer: blurring the page behind flickers on phones */
 .au-back {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.86);
 }
 
 .au-box {
@@ -82,14 +92,6 @@ html.au-open {
   border-radius: 20px;
   background: #050505;
   color: #fff;
-  animation: au-in 0.22s ease both;
-}
-
-@keyframes au-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
 }
 
 .au-box h2 {
@@ -171,10 +173,39 @@ html.au-open {
 }
 
 .au-gslot {
+  position: relative;
   display: flex;
   justify-content: center;
-  min-height: 44px;
+  align-items: center;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.au-skel {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: #111;
+  transition: opacity 0.2s ease;
+}
+
+.au-gbtn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
   color-scheme: light;
+  transition: opacity 0.2s ease;
+}
+
+.au-gslot.is-ready .au-gbtn {
+  opacity: 1;
+}
+
+.au-gslot.is-ready .au-skel {
+  opacity: 0;
 }
 
 .au-or {
@@ -248,7 +279,7 @@ html.au-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .au-box {
+  .au:not([hidden]) {
     animation: none;
   }
 }

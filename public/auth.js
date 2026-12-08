@@ -93,6 +93,9 @@
     var burger = document.querySelector(".burger[aria-expanded='true']");
     if (burger) burger.click();
     render();
+    // lock the page behind the dialog without the content jumping sideways when the scrollbar goes away
+    var gap = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty("--au-gap", (gap > 0 ? gap : 0) + "px");
     modal.hidden = false;
     document.documentElement.classList.add("au-open");
     modal.querySelector(".au-x").focus();
@@ -125,7 +128,9 @@
 
     // Google
     var g = el("div", "au-google");
-    g.appendChild(el("p", "au-wait", "Loading Google sign-in…"));
+    var ph = el("div", "au-gslot");
+    ph.appendChild(el("span", "au-skel"));
+    g.appendChild(ph);
     body.appendChild(g);
     googleInto(g);
 
@@ -183,11 +188,28 @@
       return loadGsi().then(function () {
         if (!box.isConnected) return;
         google.accounts.id.initialize({ client_id: c.googleClientId, callback: onGoogle, ux_mode: "popup" });
-        box.textContent = "";
-        var slot = el("div", "au-gslot");
-        box.appendChild(slot);
-        google.accounts.id.renderButton(slot, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with",
-          width: Math.min(320, Math.max(220, box.clientWidth)) });
+        // Google first draws a plain button and then swaps in its real one. Keep the placeholder on top
+        // until the real one has loaded, then fade it in, so nothing flashes or jumps.
+        var slot = box.querySelector(".au-gslot");
+        if (!slot) return;
+        var holder = el("div", "au-gbtn");
+        slot.appendChild(holder);
+        var shown = false;
+        function show() {
+          if (shown) return;
+          shown = true;
+          slot.classList.add("is-ready");
+        }
+        var mo = new MutationObserver(function () {
+          var f = holder.querySelector("iframe");
+          if (!f) return;
+          mo.disconnect();
+          f.addEventListener("load", function () { setTimeout(show, 120); });
+        });
+        mo.observe(holder, { childList: true, subtree: true });
+        setTimeout(show, 2500);
+        google.accounts.id.renderButton(holder, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with",
+          width: Math.min(320, Math.max(220, slot.clientWidth)) });
       });
     }).catch(function () { off("Google sign-in could not be loaded. Check your connection and try again"); });
   }
