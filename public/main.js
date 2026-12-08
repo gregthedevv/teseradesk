@@ -279,7 +279,7 @@
       ["Live marks", "Prices, funding and open interest come from Hyperliquid."],
       ["Paper mode", "The desk runs on a paper balance, so no funds are at risk."],
       ["Both directions", "Open a long or a short with the margin and leverage you pick."],
-      ["Agent on call", "Ask about a price or funding before you decide."]
+      ["Plan the exit", "Set a take profit and a stop loss on every position."]
     ], ni = 0;
     function note() { ni = (ni + 1) % notes.length; $("odNoteT").textContent = notes[ni][0]; $("odNoteS").textContent = notes[ni][1]; }
     function tagMove() { $("odTag1").style.top = R(26, 44) + "%"; $("odTag2").style.top = R(58, 72) + "%"; }
@@ -291,7 +291,7 @@
     var every = function (fn, ms) { setInterval(function () { if (visible && !document.hidden) fn(); }, ms); };
     every(refresh, 5000);
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: "200px" }).observe(document.getElementById("agents"));
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: "200px" }).observe(document.getElementById("markets"));
     } else {
       visible = true;
     }

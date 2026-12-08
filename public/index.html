@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Tessera Desk — Your Trading Desk On Autopilot</title>
-  <meta name="description" content="Tessera Desk: go long or short on the Elysium majors in paper mode with live prices, with an AI agent on call." />
+  <meta name="description" content="Tessera Desk: go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tessera Desk" />
   <meta property="og:title" content="Tessera Desk — Your Trading Desk On Autopilot" />
-  <meta property="og:description" content="Go long or short on the Elysium majors in paper mode with live prices, with an AI agent on call." />
-  <meta property="og:image" content="https://teseradesk-git-main-kira-os1.vercel.app/og.png" />
+  <meta property="og:description" content="Go long or short on the Elysium majors in paper mode, with live prices from Hyperliquid." />
+  <meta property="og:image" content="https://teseradesk.vercel.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,12 +37,12 @@
 
       <nav class="nav" aria-label="Primary">
         <a class="nav-link is-active" href="/" aria-current="page">Home</a>
-        <a class="nav-link" href="/app#home">Desk</a>
-        <a class="nav-link" href="#agent">Agent</a>
-        <a class="nav-link" href="/app#docs">Docs</a>
+        <a class="nav-link" href="/app">Desk</a>
+        <a class="nav-link" href="#markets">Markets</a>
+        <a class="nav-link" href="#faq">FAQ</a>
       </nav>
 
-      <a class="sign-in" href="/app#swap">Launch app<span class="dot" aria-hidden="true"></span></a>
+      <a class="sign-in" href="/app">Launch app<span class="dot" aria-hidden="true"></span></a>
 
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
@@ -57,12 +57,12 @@
         </h1>
 
         <p class="subhead anim" style="--d: 0.28s">
-          Go long or short on the Elysium majors in paper mode with live
-          prices, with an AI agent on call for every question.
+          Go long or short on the Elysium majors in paper mode, with live
+          prices from Hyperliquid.
         </p>
 
         <div class="cta-row anim" style="--d: 0.46s">
-          <a class="cta" href="/app#home">
+          <a class="cta" href="/app">
             Launch Desk
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
           </a>
@@ -76,8 +76,8 @@
       </dl>
 
       <div class="hud hud-card anim" style="--d: 0.7s">
-        <p class="hud-card-top"><span class="dot" aria-hidden="true"></span>Agent</p>
-        <p class="hud-card-text">Answers market questions.<br />You place the trades.</p>
+        <p class="hud-card-top"><span class="dot" aria-hidden="true"></span>Paper mode</p>
+        <p class="hud-card-text">Live prices.<br />No funds at risk.</p>
         <span class="hud-ticks" aria-hidden="true"></span>
       </div>
 
@@ -89,7 +89,7 @@
 
   </div>
 
-  <section class="sec od" id="agents">
+  <section class="sec od" id="markets">
     <div class="od-stream">
       <canvas id="odFlow" aria-label="Animated stream of particles merging into one line"></canvas>
       <div class="od-tag" id="odTag1" style="right:8%;top:34%">&mdash;</div>
@@ -131,8 +131,8 @@
             <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c6 6 6 28 0 34M24 7c-6 6-6 28 0 34"/></svg>
           </article>
           <article class="row rv">
-            <div><h3>Agent</h3><p>Ask about a price, funding or a token, on the site or by tagging @askinkbot on X.</p></div>
-            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11h32v22H22l-8 7v-7H8z"/><path d="M16 19h16M16 25h10"/></svg>
+            <div><h3>Positions</h3><p>Track size, entry, liquidation and profit or loss, and close any position in one tap.</p></div>
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38h32M12 38V24M22 38V12M32 38V20"/></svg>
           </article>
         </div>
       </div>
@@ -163,57 +163,49 @@
         </article>
         <article class="who-card rv">
           <span class="pips" aria-hidden="true"><i></i><i></i></span>
-          <h3>Trades already, wants a second look</h3>
-          <p>Ask the agent what funding is doing or how a token is moving before you decide.</p>
+          <h3>Testing a plan</h3>
+          <p>Try an entry with a take profit and a stop loss and see how it plays out against live prices.</p>
         </article>
         <article class="who-card rv">
           <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
-          <h3>Launching a token</h3>
-          <p>Brief the agent with a name and ticker and it launches the token on Montra from your agent wallet.</p>
+          <h3>Watching the majors</h3>
+          <p>Keep an eye on marks, funding and open interest for HYPE, UBTC, UETH and USOL in one place.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="agent">
+  <section class="sec" id="inside">
     <div class="wrap">
       <h2 class="sec-title rv">What's inside<br /><em>the desk</em></h2>
       <div class="inside">
         <div class="toc">
           <details class="rv" open>
-            <summary><span>Desk</span><b>[ 01 ]</b></summary>
+            <summary><span>Markets</span><b>[ 01 ]</b></summary>
             <div class="toc-body">
               <h4>Perps on the Elysium majors</h4>
-              <ul><li>Long or short HYPE, UBTC, UETH and USOL</li><li>Margin, leverage, take profit and stop loss</li><li>Size, entry and estimated liquidation before you open</li></ul>
+              <ul><li>HYPE, UBTC, UETH and USOL</li><li>Mark price, 24h change and funding for each</li><li>Price chart over 1 hour, 1 day or 7 days</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Agent</span><b>[ 02 ]</b></summary>
+            <summary><span>Order ticket</span><b>[ 02 ]</b></summary>
             <div class="toc-body">
-              <h4>One agent, on the site and on X</h4>
-              <ul><li>Looks up tokens and lists what is trending</li><li>Checks your wallet balance and deposit address</li><li>Launches a token when you ask with a name and ticker</li></ul>
-              <p>It cannot trade, withdraw or move funds on its own. Those stay with you.</p>
+              <h4>Long or short, your size</h4>
+              <ul><li>Margin in USDC and leverage from 1&times; to 25&times;</li><li>Optional take profit and stop loss</li><li>Size, entry, estimated liquidation and fee before you open</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Trade</span><b>[ 03 ]</b></summary>
+            <summary><span>Positions</span><b>[ 03 ]</b></summary>
             <div class="toc-body">
-              <h4>Spot swaps through Montra</h4>
-              <ul><li>Buy and sell any Montra token on its token page</li><li>Use your browser wallet or your agent wallet</li></ul>
+              <h4>Everything you have open</h4>
+              <ul><li>Entry, mark, liquidation and profit or loss</li><li>Closes on its own at take profit, stop loss or liquidation</li><li>Close by hand at any time</li></ul>
             </div>
           </details>
           <details class="rv">
-            <summary><span>Radar</span><b>[ 04 ]</b></summary>
+            <summary><span>Paper account</span><b>[ 04 ]</b></summary>
             <div class="toc-body">
-              <h4>Every Montra token on Elysium</h4>
-              <ul><li>New, trending, top, gainers and most traded</li><li>Charts and a page for each token</li></ul>
-            </div>
-          </details>
-          <details class="rv">
-            <summary><span>Launch</span><b>[ 05 ]</b></summary>
-            <div class="toc-body">
-              <h4>Your own token on Montra</h4>
-              <ul><li>A plain ERC-20 with its own Uniswap v4 pool</li><li>Tradable from the first block</li></ul>
+              <h4>$10,000 USDC to practise with</h4>
+              <ul><li>Orders are simulated against live prices</li><li>Kept in this browser; no funds move</li><li>Reset the account whenever you like</li></ul>
             </div>
           </details>
         </div>
@@ -224,12 +216,12 @@
   <section class="sec" id="how">
     <div class="wrap">
       <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>How it works</p>
-      <h2 class="sec-title rv">From command<br /><em>to market.</em></h2>
+      <h2 class="sec-title rv">From idea<br /><em>to position.</em></h2>
       <ol class="steps">
-        <li class="rv"><span class="card-no">01</span><div><h3>Connect X</h3><p>The agent gets an Elysium wallet tied to your X account. Add a little HYPE for the launch fee and gas.</p></div></li>
-        <li class="rv"><span class="card-no">02</span><div><h3>Brief the agent</h3><p>Post the token name and ticker with an image for the logo. The agent launches it on Montra and replies with the contract address.</p></div></li>
-        <li class="rv"><span class="card-no">03</span><div><h3>Get discovered</h3><p>New tokens appear under New. As trading picks up they show in Trending, Gainers, Most traded and Top.</p></div></li>
-        <li class="rv"><span class="card-no">04</span><div><h3>Trade</h3><p>Anyone can trade the token on Montra, from this site or from Montra itself.</p></div></li>
+        <li class="rv"><span class="card-no">01</span><div><h3>Pick a market</h3><p>Choose HYPE, UBTC, UETH or USOL and check its mark, funding and chart.</p></div></li>
+        <li class="rv"><span class="card-no">02</span><div><h3>Choose a side and size</h3><p>Go long or short, enter your margin and set the leverage.</p></div></li>
+        <li class="rv"><span class="card-no">03</span><div><h3>Plan the exit</h3><p>Add a take profit and a stop loss if you want the position to close on its own.</p></div></li>
+        <li class="rv"><span class="card-no">04</span><div><h3>Open and track</h3><p>Open the paper trade and follow its profit or loss under Positions.</p></div></li>
       </ol>
     </div>
   </section>
@@ -239,10 +231,10 @@
       <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>FAQ</p>
       <h2 class="sec-title rv">Questions,<br /><em>answered.</em></h2>
       <div class="faq">
-        <details class="rv"><summary>Is the desk trading real money?</summary><p>No. The desk runs in paper mode: prices are live, the balance is not real.</p></details>
-        <details class="rv"><summary>What exactly does the agent do?</summary><p>It looks up Montra tokens, lists what is trending, checks your wallet balance and explains how things work. It launches a token from your agent wallet only when you clearly ask with a name and ticker.</p></details>
-        <details class="rv"><summary>Can the agent trade for me?</summary><p>No. It cannot trade, withdraw or move funds. Those stay with you.</p></details>
-        <details class="rv"><summary>Is Tessera affiliated with Montra or Kinetiq?</summary><p>No. Tessera is an independent interface that uses Montra's public contracts and public market data.</p></details>
+        <details class="rv"><summary>Is the desk trading real money?</summary><p>No. The desk runs in paper mode: prices are live, the balance is not real, and no funds move.</p></details>
+        <details class="rv"><summary>Where do the prices come from?</summary><p>Mark price, funding, open interest and volume are read from Hyperliquid's public API and refreshed every few seconds.</p></details>
+        <details class="rv"><summary>Where are my paper trades kept?</summary><p>In this browser only. Clearing your browser data, or using another device, starts a fresh paper account.</p></details>
+        <details class="rv"><summary>Do I need a wallet or an account?</summary><p>No. You can open the desk and place paper trades straight away.</p></details>
       </div>
     </div>
   </section>
@@ -250,7 +242,7 @@
   <footer class="foot">
     <div class="wrap foot-in">
       <a class="foot-brand" href="/" aria-label="Tessera Desk home"><img src="assets/logo-mark.png" alt="" width="352" height="352" /><span class="wordmark">TESSERA DESK</span></a>
-      <span class="foot-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app#docs">Docs</a></span>
+      <span class="foot-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span>
       <p class="foot-note">Trading involves risk. Nothing on this site is financial advice.</p>
     </div>
   </footer>
@@ -260,11 +252,11 @@
   <div class="mobile-menu" id="mobile-menu" hidden>
     <nav class="mobile-links" aria-label="Mobile">
       <a class="mobile-link is-active" href="/" aria-current="page" style="--i: 0">Home</a>
-      <a class="mobile-link" href="/app#home" style="--i: 1">Desk</a>
-      <a class="mobile-link" href="/app#agent" style="--i: 2">Agent</a>
-      <a class="mobile-link" href="/app#docs" style="--i: 3">Docs</a>
+      <a class="mobile-link" href="/app" style="--i: 1">Desk</a>
+      <a class="mobile-link" href="#markets" style="--i: 2">Markets</a>
+      <a class="mobile-link" href="#faq" style="--i: 3">FAQ</a>
     </nav>
-    <a class="mobile-sign-in" href="/app#swap" style="--i: 4">Launch app</a>
+    <a class="mobile-sign-in" href="/app" style="--i: 4">Launch app</a>
   </div>
 
   <script src="main.js"></script>

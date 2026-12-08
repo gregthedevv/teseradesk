@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.askinkbot.app/sitemap.xml
+Sitemap: https://teseradesk.vercel.app/sitemap.xml

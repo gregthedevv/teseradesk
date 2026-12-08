@@ -1,7 +1,7 @@
 {
   "name": "TESSERA — Long & short on Elysium",
   "short_name": "TESSERA",
-  "description": "Your AI agent on Elysium. Check tokens, see what's trending, swap and launch.",
+  "description": "Go long or short on the Elysium majors in paper mode, with live prices.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
