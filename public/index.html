@@ -22,21 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script>
-    /* A wide but tall window (a phone showing the desktop site) gets the phone layout, scaled up. */
-    (function () {
-      var d = document.documentElement;
-      function fit() {
-        var w = window.innerWidth, h = window.innerHeight;
-        var tall = w > 720 && h > w * 1.15;
-        d.classList.add("js");
-        d.classList.toggle("tall", tall);
-        d.style.setProperty("--z", tall ? (w / 390).toFixed(4) : "1");
-      }
-      fit();
-      window.addEventListener("resize", fit);
-    })();
-  </script>
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <div class="site">

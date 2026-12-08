@@ -96,8 +96,7 @@
   });
 
   window.addEventListener("resize", function () {
-    var phone = window.innerWidth <= 720 || document.documentElement.classList.contains("tall");
-    if (!phone && isOpen()) setMenu(false);
+    if (window.innerWidth > 720 && isOpen()) setMenu(false);
   });
 
   /* ---------- Reveal sections on scroll ---------- */

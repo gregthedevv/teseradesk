@@ -22,7 +22,6 @@
   --pad-y: clamp(22px, 3.4vh, 34px);
   /* keep a landscape composition even in a tall, wide window (phone "desktop site") */
   --stage-h: min(100vh, max(64vw, 540px));
-  --z: 1;
 }
 
 @supports (height: 100dvh) {
@@ -917,15 +916,6 @@ body.menu-open {
   color: #fff;
 }
 
-html.tall .row {
-  min-height: 0;
-  padding: 18px 18px 18px 20px;
-}
-
-html.tall .who-card {
-  padding: 22px;
-}
-
 .steps {
   margin: clamp(28px, 4vw, 48px) 0 0;
   padding: 0;
@@ -1065,31 +1055,6 @@ html.js .rv {
 html.js .rv.in {
   opacity: 1;
   transform: none;
-}
-
-html.tall .sec {
-  padding: 64px 0;
-}
-
-html.tall .sec-title {
-  font-size: 30px;
-}
-
-html.tall .sec-lead {
-  font-size: 15px;
-}
-
-html.tall .cards,
-html.tall .steps,
-html.tall .faq,
-html.tall .rows,
-html.tall .who,
-html.tall .inside {
-  margin-top: 28px;
-}
-
-html.tall .steps li {
-  gap: 18px;
 }
 
 /* ---------- Entrance ---------- */
@@ -1305,97 +1270,6 @@ body.menu-open .header {
     right: 8%;
     top: 30%;
   }
-}
-
-/* The same phone layout for a wide but tall window (set by the script in the page head).
-   The stage is laid out 390px wide and zoomed up to fill the window. */
-html.tall {
-  --pad-x: 26px;
-  --pad-y: 24px;
-  --stage-h: calc(100vh / var(--z));
-}
-
-@supports (height: 100dvh) {
-  html.tall {
-    --stage-h: calc(100dvh / var(--z));
-  }
-}
-
-html.tall .site {
-  width: 390px;
-  zoom: var(--z);
-}
-
-html.tall .mobile-menu {
-  zoom: var(--z);
-  width: 346px;
-}
-
-html.tall .nav, html.tall .sign-in, html.tall .hud-card, html.tall .hud-data, html.tall .bar-mid, html.tall .spark.s2 {
-  display: none;
-}
-
-html.tall .burger {
-  display: block;
-}
-
-html.tall .wordmark {
-  font-size: 22px;
-}
-
-html.tall .portrait {
-  left: 0;
-  bottom: auto;
-  width: 100%;
-  height: 62%;
-  -webkit-mask-image: linear-gradient(transparent 9%, #000 26%, #000 48%, transparent 84%);
-  -webkit-mask-composite: source-over;
-  mask-image: linear-gradient(transparent 9%, #000 26%, #000 48%, transparent 84%);
-  mask-composite: add;
-}
-
-html.tall .portrait img {
-  object-position: 50% 22%;
-  opacity: 0.82;
-}
-
-html.tall .hero {
-  align-items: flex-end;
-  padding-bottom: 14px;
-}
-
-html.tall .hero-copy {
-  width: 100%;
-  max-width: 100%;
-}
-
-html.tall .headline {
-  font-size: clamp(30px, 10.4vw, 52px);
-  letter-spacing: -0.07em;
-  white-space: normal;
-}
-
-html.tall .subhead {
-  max-width: 100%;
-}
-
-html.tall .cta-row {
-  margin-top: 16px;
-  gap: 16px;
-}
-
-html.tall .spark.s1 {
-  left: auto;
-  right: 8%;
-  top: 30%;
-}
-
-html.tall .headline {
-  font-size: 40px;
-}
-
-html.tall .subhead {
-  font-size: 14.5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
