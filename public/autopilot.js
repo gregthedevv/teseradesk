@@ -1,7 +1,9 @@
 /* Tessera Desk — autopilot on the Desk page.
-   On each check the page sends the paper account and your limits to the agent (/api/desk, mode "autopilot"),
-   gets back one decision (open, close or hold), checks it against your limits again here, and only then
-   applies it to the paper account. It runs only while this page is open and visible. No funds move. */
+   On each check the page sends the account and your limits to the agent (/api/desk, mode "autopilot"),
+   gets back one decision (open, close or hold) and checks it against your limits again here.
+   Paper mode: the decision is applied to the paper account in this browser. No funds move.
+   Live mode: the decision is only SHOWN as a proposal. A real order is sent to Hyperliquid (hl.js)
+   only after you press Approve. It runs only while this page is open and visible. */
 (function () {
   "use strict";
 
@@ -17,12 +19,20 @@
   var running = false, busy = false, timer = 0;
   var state = loadState();
 
+  // live mode: the real Hyperliquid account of the signed-in wallet
+  var HLX = window.TesseraHL;
+  var mode = "paper";
+  var live = { user: null, agent: null, acct: null, meta: null, error: "" };
+  var proposal = null, propTimer = 0, working = false;
+  var isLive = function () { return mode === "live"; };
+  var ready = function () { return isLive() && live.user && live.agent && live.acct && live.meta; };
+
   function loadState() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && typeof s === "object") return { limits: s.limits || null, log: Array.isArray(s.log) ? s.log.slice(0, 60) : [], day: s.day || null };
+      if (s && typeof s === "object") return { limits: s.limits || null, log: Array.isArray(s.log) ? s.log.slice(0, 60) : [], day: s.day || null, dayLive: s.dayLive || null };
     } catch (e) {}
-    return { limits: null, log: [], day: null };
+    return { limits: null, log: [], day: null, dayLive: null };
   }
   function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -69,7 +79,7 @@
   }
 
   /* ---------- log ---------- */
-  var LABEL = { open: "Open", close: "Close", hold: "Hold", stop: "Stop", err: "Skip", info: "Info" };
+  var LABEL = { open: "Open", close: "Close", hold: "Hold", stop: "Stop", err: "Skip", info: "Info", prop: "Idea" };
   function log(kind, text) {
     state.log.unshift({ t: Date.now(), kind: kind, text: String(text).slice(0, 400) });
     state.log = state.log.slice(0, 60);
@@ -94,11 +104,18 @@
   /* ---------- account view ---------- */
   function today() { return new Date().toDateString(); }
   function dayChange() {
+    if (isLive()) {
+      if (!live.acct) return 0;
+      var le = live.acct.equity, key = live.user + "|" + today();
+      if (!state.dayLive || state.dayLive.key !== key) { state.dayLive = { key: key, equity: le }; saveState(); }
+      return state.dayLive.equity ? (le / state.dayLive.equity - 1) * 100 : 0;
+    }
     var eq = Paper.equity(acct, mark);
     if (!state.day || state.day.date !== today()) { state.day = { date: today(), equity: eq }; saveState(); }
     return state.day.equity ? (eq / state.day.equity - 1) * 100 : 0;
   }
   function render() {
+    if (isLive()) return renderLive();
     var eq = Paper.equity(acct, mark);
     g("apBal").textContent = money(acct.bal);
     g("apEq").textContent = money(eq);
@@ -125,12 +142,39 @@
     });
   }
 
+  function renderLive() {
+    var a = live.acct, body = g("apPosRows");
+    g("apBal").textContent = a ? money(a.free) : "—";
+    g("apEq").textContent = a ? money(a.equity) : "—";
+    g("apDay").textContent = a ? pct(dayChange()) : "—";
+    g("apOpen").textContent = a ? String(a.pos.length) : "—";
+    if (!a || !a.pos.length) {
+      body.innerHTML = '<tr class="dk-empty"><td colspan="7"></td></tr>';
+      body.querySelector("td").textContent = !live.user ? "Connect your wallet to see your Hyperliquid positions." : !a ? (live.error || "Loading your account…") : "No open positions.";
+      return;
+    }
+    body.textContent = "";
+    a.pos.forEach(function (p) {
+      var tr = document.createElement("tr");
+      var cell = function (text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; };
+      var first = cell("");
+      var sd = document.createElement("span"); sd.className = "dk-sd " + p.side; sd.textContent = p.side;
+      var sm = document.createElement("small"); sm.textContent = " " + p.lev + "×";
+      first.appendChild(sd); first.appendChild(document.createTextNode(p.coin)); first.appendChild(sm);
+      cell(String(p.size)); cell(px(p.entry)); cell(px(mark(p.coin))); cell(p.sl ? px(p.sl) : "—");
+      cell(signed(p.pnl) + (p.margin ? " (" + pct(p.pnl / p.margin * 100) + ")" : ""), p.pnl >= 0 ? "dk-up" : "dk-down");
+      var act = cell(""), btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "Close"; btn.dataset.closeLive = p.coin; btn.disabled = !live.agent; act.appendChild(btn);
+      body.appendChild(tr);
+    });
+  }
+
   /* ---------- prices and triggers (no AI involved) ---------- */
   function prices() {
     return fetch(HL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "metaAndAssetCtxs" }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (res) {
-        res[0].universe.forEach(function (u, i) { if (market(u.name)) { var m = +res[1][i].markPx; if (m > 0) marks[u.name] = m; } });
+        res[0].universe.forEach(function (u, i) { var m = +res[1][i].markPx; if (m > 0) marks[u.name] = m; });
         return true;
       })
       .catch(function () { return false; });
@@ -147,7 +191,8 @@
     Paper.triggers(acct, mark).forEach(function (t) { closeById(t.id, t.why, "Closed"); });
   }
   function pulse() {
-    if (document.hidden || busy) return;
+    if (document.hidden || busy || working) return;
+    if (isLive()) { prices().then(refreshLive).then(render); return; }
     prices().then(function (ok) { if (!ok) return; acct = Paper.load(); runTriggers(); render(); });
   }
 
@@ -178,6 +223,7 @@
     if (document.hidden) return; // paused while the page is not visible
     busy = true;
     var L = state.limits;
+    if (isLive()) { checkLive(L).then(function () { busy = false; render(); }); return; }
     prices().then(function (ok) {
       if (!ok) { log("err", "Live prices could not be loaded, so this check was skipped."); return; }
       acct = Paper.load();
@@ -201,6 +247,212 @@
     }).then(function () { busy = false; render(); });
   }
 
+  /* ---------- live mode: account ---------- */
+  function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
+  function lvMsg(text) { g("lvMsg").textContent = text || ""; }
+  function friendly(e) {
+    var m = String((e && e.message) || e || "");
+    if (e && e.code === 4001) return "You cancelled in the wallet. Nothing was changed.";
+    if (/must deposit/i.test(m)) return "This wallet has no account on Hyperliquid yet. Deposit USDC on Hyperliquid first, then try again.";
+    if (/does not exist/i.test(m)) return "Hyperliquid no longer accepts this tab's trading key. Turn live trading on again.";
+    if (/minimum value/i.test(m)) return "Hyperliquid refused: an order must be worth at least $10.";
+    if (/insufficient margin|not enough margin/i.test(m)) return "Hyperliquid refused: not enough free margin for this order.";
+    return m.slice(0, 200) || "Something went wrong.";
+  }
+  function refreshLive() {
+    if (!isLive() || !live.user) return Promise.resolve();
+    var user = live.user;
+    return Promise.all([HLX.account(user), HLX.openOrders(user).catch(function () { return []; }), HLX.meta()]).then(function (r) {
+      if (live.user !== user) return;
+      r[0].pos.forEach(function (p) {
+        (r[1] || []).forEach(function (o) { if (o.coin === p.coin && o.isTrigger && o.reduceOnly && /stop/i.test(o.orderType || "")) p.sl = +o.triggerPx; });
+      });
+      live.acct = r[0]; live.meta = r[2]; live.error = "";
+    }).catch(function () { live.error = "Your Hyperliquid account could not be loaded. Check your connection."; });
+  }
+  function syncUser() {
+    var w = wallet();
+    if (w === live.user) return;
+    if (running && isLive()) stop("Stopped: the wallet changed.");
+    live.user = w; live.acct = null; live.agent = w ? HLX.loadAgent(w) : null;
+    if (!isLive()) return;
+    renderSetup(); render();
+    refreshLive().then(function () { renderSetup(); render(); });
+  }
+  function renderSetup() {
+    var main = g("lvMain"), tag = g("lvTag"), text = g("lvText");
+    g("lvOff").hidden = !live.agent;
+    main.hidden = !!live.agent;
+    if (!live.user) { tag.textContent = "Off"; main.textContent = "Connect wallet"; text.textContent = "Connect the wallet that holds your Hyperliquid account. You will sign a message to prove it is yours."; }
+    else if (!live.agent) { tag.textContent = "Wallet connected"; main.textContent = "Turn on live trading"; text.textContent = "Wallet " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + " is connected. Turn on live trading to let this tab send the orders you approve."; }
+    else { tag.textContent = HLX.TESTNET ? "On · testnet" : "On · real funds"; text.textContent = "Live trading is on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ". Start the autopilot to get proposals."; }
+    tag.className = "dk-tag" + (live.agent ? " ap-on" : "");
+  }
+  function liveMain() {
+    if (!live.user) { if (window.TesseraAuth) window.TesseraAuth.open(); return; }
+    if (!window.ethereum) { lvMsg("No wallet found in this browser."); return; }
+    var b = g("lvMain"); b.disabled = true; lvMsg("Approve the trading key in your wallet…");
+    HLX.approveAgent(window.ethereum, live.user).then(function (agent) {
+      live.agent = agent; lvMsg("");
+      log("info", "Live trading turned on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ".");
+    }).catch(function (e) { lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
+  }
+  function setMode(next) {
+    if (next === mode) return;
+    if (running) stop();
+    clearProposal();
+    mode = next;
+    var on = isLive();
+    g("apModePaper").setAttribute("aria-pressed", String(!on)); g("apModeLive").setAttribute("aria-pressed", String(on));
+    g("lvSetup").hidden = !on; g("apReset").hidden = on;
+    g("apNotePaper").hidden = on; g("apNoteLive").hidden = !on;
+    g("apBalLabel").textContent = on ? "Free margin" : "Paper balance";
+    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the Elysium majors and opens and closes paper trades inside the limits you set";
+    g("apHint").textContent = on ? "Limits are checked in code before a proposal is shown and again before an approved order is sent. Stop the autopilot to change them." : "Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sym]"), function (el) { el.textContent = on ? el.dataset.sym : market(el.dataset.sym).sym; });
+    if (on) { live.user = null; syncUser(); renderSetup(); }
+    render(); pulse();
+  }
+
+  /* ---------- live mode: one check → one proposal ---------- */
+  function checkLive(L) {
+    if (proposal || working) return Promise.resolve(); // one proposal at a time
+    return prices().then(refreshLive).then(function () {
+      if (!ready()) { stop("Stopped: live trading is not ready. " + (live.error || "")); return; }
+      var a = live.acct, change = dayChange();
+      if (change <= -L.stopPct) { stop("Stopped: your account is down " + Math.abs(change).toFixed(2) + "% today, past your " + L.stopPct + "% limit."); return; }
+      var pos = a.pos.filter(function (p) { return market(p.coin); }).map(function (p, i) {
+        return { id: i + 1, coin: p.coin, side: p.side, size: p.size, entry: p.entry, margin: p.margin, lev: p.lev, liq: p.liq, sl: p.sl || null };
+      });
+      return fetch("/api/desk", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode: "autopilot", live: true, limits: L, account: { bal: a.free, pos: pos } })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, ok: r.ok, data: data }; });
+      }).then(function (res) {
+        if (!running || !isLive()) return;
+        if (res.status === 503) { stop("Stopped: " + ((res.data && res.data.reply) || "the AI agent is not switched on for this site yet.")); return; }
+        if (!res.ok) { log("err", (res.data && res.data.reply) || "The agent could not be reached, so this check was skipped."); return; }
+        var d = res.data.decision || {};
+        if (d.action === "close") { var hit = pos.filter(function (p) { return p.id === Number(d.position_id); })[0]; d.coin = hit && hit.coin; }
+        propose(d, L);
+      }).catch(function () { log("err", "The agent could not be reached, so this check was skipped."); });
+    });
+  }
+  // Checks a decision against the limits and the real account. Returns a plan, or a string saying why not.
+  function plan(d, L) {
+    var a = live.acct, m = live.meta[d.coin], mid = mark(d.coin);
+    if (!m || !(mid > 0)) return "there is no live price for that market.";
+    if (d.action === "close") {
+      var p = a.pos.filter(function (x) { return x.coin === d.coin; })[0];
+      return p ? { action: "close", coin: d.coin, side: p.side, size: p.size, mid: mid, m: m } : "that position is no longer open.";
+    }
+    var side = d.side === "short" ? "short" : d.side === "long" ? "long" : null, dir = side === "long" ? 1 : -1;
+    if (!market(d.coin) || !side || L.markets.indexOf(d.coin) < 0) return "the market or side is outside your limits.";
+    if (a.pos.length >= L.maxPos) return "you are already at your maximum of " + L.maxPos + " open positions.";
+    if (a.pos.some(function (x) { return x.coin === d.coin; })) return "there is already a position in " + d.coin + ".";
+    var margin = Math.min(L.maxMargin, Number(d.margin) || 0), lev = Math.min(L.maxLev, m.maxLeverage || L.maxLev, Math.max(1, Math.round(Number(d.leverage) || 1)));
+    var sl = Number(d.stop_loss) || 0, tp = Number(d.take_profit) || 0;
+    if (!(margin > 0)) return "the agent gave no margin.";
+    if (margin > a.free) return "there is not enough free margin (" + money(a.free) + ").";
+    if (!(sl > 0) || (sl - mid) * dir >= 0) return "the stop loss is missing or on the wrong side of the price.";
+    if (tp && (tp - mid) * dir <= 0) tp = 0;
+    var size = HLX.floorSz(margin * lev / mid, m.szDecimals);
+    if (!(size > 0) || size * mid < 10.2) return "the order would be below Hyperliquid's $10 minimum.";
+    return { action: "open", coin: d.coin, side: side, lev: lev, margin: margin, size: size, mid: mid, m: m,
+      sl: HLX.roundPx(sl, m.szDecimals), tp: tp ? HLX.roundPx(tp, m.szDecimals) : 0, loss: Math.abs(mid - sl) * size };
+  }
+  function propose(d, L) {
+    if (!d || !d.action || d.action === "hold") return log("hold", (d && d.reason) || "Held.");
+    if (d.action !== "open" && d.action !== "close") return log("err", "The agent returned something this page does not understand, so nothing was proposed.");
+    var pl = plan(d, L);
+    if (typeof pl === "string") return log("err", "Not proposed: " + pl);
+    proposal = { d: d, L: L, until: Date.now() + 90000 };
+    var rows = pl.action === "open"
+      ? [["Action", "Open " + pl.side], ["Market", pl.coin + " perp"], ["Size", pl.size + " " + pl.coin + " ≈ " + money(pl.size * pl.mid)], ["Margin", money(pl.size * pl.mid / pl.lev) + " at " + pl.lev + "×"],
+         ["Price now", px(pl.mid)], ["Stop loss", px(pl.sl)], ["Take profit", pl.tp ? px(pl.tp) : "none"], ["Loss if stopped", "about " + money(pl.loss)]]
+      : [["Action", "Close " + pl.side], ["Market", pl.coin + " perp"], ["Size", pl.size + " " + pl.coin + " ≈ " + money(pl.size * pl.mid)], ["Price now", px(pl.mid)]];
+    var dl = g("lvPropDl"); dl.textContent = "";
+    rows.forEach(function (r) {
+      var w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = r[0]; dd.textContent = r[1]; w.appendChild(dt); w.appendChild(dd); dl.appendChild(w);
+    });
+    g("lvPropTitle").textContent = "The agent proposes a real order";
+    g("lvPropWhy").textContent = "Why: " + (d.reason || "no reason given");
+    g("lvPropMsg").textContent = ""; g("lvApprove").disabled = false; g("lvSkip").disabled = false;
+    g("lvProp").hidden = false;
+    log("prop", "Proposed: " + (pl.action === "open" ? "open " + pl.side + " " + pl.coin + " " + pl.lev + "×, about " + money(pl.size * pl.mid) : "close " + pl.side + " " + pl.coin) + ". Waiting for you.");
+    clearInterval(propTimer); propTimer = setInterval(tickProposal, 1000); tickProposal();
+    try { g("lvProp").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+  }
+  function tickProposal() {
+    if (!proposal || working) return;
+    var left = Math.ceil((proposal.until - Date.now()) / 1000);
+    if (left <= 0) { log("hold", "The proposal expired without an answer, so nothing was sent."); clearProposal(); return; }
+    g("lvPropTime").textContent = "Expires in " + left + "s";
+  }
+  function clearProposal() {
+    clearInterval(propTimer); proposal = null;
+    if (g("lvProp")) g("lvProp").hidden = true;
+  }
+
+  /* ---------- live mode: sending what you approved ---------- */
+  function approve() {
+    if (!proposal || working || !ready()) return;
+    var d = proposal.d, L = proposal.L, out = g("lvPropMsg");
+    working = true; g("lvApprove").disabled = true; g("lvSkip").disabled = true; g("lvPropTime").textContent = "Sending";
+    out.textContent = "Checking the price again…";
+    prices().then(refreshLive).then(function () {
+      var pl = plan(d, L); // prices and the account may have moved since the proposal was shown
+      if (typeof pl === "string") throw new Error("Not sent: " + pl);
+      if (pl.action === "close") return sendClose(pl, "approved by you");
+      out.textContent = "Setting leverage…";
+      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev).then(function () {
+        out.textContent = "Sending the order…";
+        return HLX.marketOrder(live.agent, pl.m, pl.side === "long", pl.size, pl.mid, 0.01, false);
+      }).then(function (fill) {
+        log("open", "Opened " + pl.side + " " + pl.coin + " " + pl.lev + "×: " + fill.size + " at " + px(fill.px) + " (real order).");
+        out.textContent = "Placing the stop loss…";
+        return HLX.protect(live.agent, pl.m, pl.side === "long", fill.size, pl.sl, pl.tp).then(function () {
+          log("info", "Stop loss placed at " + px(pl.sl) + (pl.tp ? ", take profit at " + px(pl.tp) : "") + ". Why: " + (d.reason || ""));
+        }, function (e) {
+          // a position without a stop loss is not allowed: close it again straight away
+          log("err", "The stop loss could not be placed (" + friendly(e) + "). Closing the position again.");
+          return HLX.marketOrder(live.agent, pl.m, pl.side !== "long", fill.size, pl.mid, 0.03, true).then(function () {
+            log("close", "Closed " + pl.coin + " again because it had no stop loss.");
+          }, function (e2) {
+            log("err", "IMPORTANT: " + pl.coin + " is open WITHOUT a stop loss and could not be closed (" + friendly(e2) + "). Close it by hand now.");
+          });
+        });
+      });
+    }).catch(function (e) {
+      var msg = friendly(e);
+      if (/does not exist/i.test(String(e && e.message))) { HLX.forgetAgent(); live.agent = null; if (running) stop("Stopped: " + msg); renderSetup(); }
+      log("err", /^Not sent/.test(msg) ? msg : "Order failed: " + msg);
+    }).then(function () {
+      working = false; clearProposal();
+      return refreshLive();
+    }).then(render);
+  }
+  function sendClose(pl, why) {
+    return HLX.marketOrder(live.agent, pl.m, pl.side !== "long", pl.size, pl.mid, 0.02, true).then(function (fill) {
+      log("close", "Closed " + pl.side + " " + pl.coin + " (" + why + "): " + fill.size + " at " + px(fill.px) + " (real order).");
+      return HLX.cancelTriggers(live.agent, live.user, pl.coin, pl.m).catch(function () {
+        log("err", "The leftover stop orders for " + pl.coin + " could not be cancelled. Check your open orders on Hyperliquid.");
+      });
+    });
+  }
+  function closeLive(coin, why) {
+    if (working || !ready()) return;
+    working = true;
+    prices().then(refreshLive).then(function () {
+      var pl = plan({ action: "close", coin: coin }, state.limits || readLimits());
+      if (typeof pl === "string") throw new Error(pl);
+      return sendClose(pl, why);
+    }).catch(function (e) { log("err", "Close failed: " + friendly(e)); toast("Close failed: " + friendly(e)); })
+      .then(function () { working = false; return refreshLive(); }).then(render);
+  }
+
   /* ---------- start / stop ---------- */
   function setStatus(text, cls) {
     var el = g("apStatus"); el.textContent = text; el.className = "dk-tag" + (cls ? " " + cls : "");
@@ -209,15 +461,17 @@
   function start() {
     var L = readLimits();
     if (!L.markets.length) return toast("Pick at least one market.");
+    if (isLive() && !ready()) return toast("Turn on live trading first.");
     state.limits = L; saveState(); writeLimits(L);
     running = true; lockLimits(true);
     setStatus("Running · every " + L.every + " min", "ap-on");
-    log("info", "Autopilot started. Max " + money(L.maxMargin) + " margin, " + L.maxLev + "× leverage, " + L.maxPos + " positions, stop at −" + L.stopPct + "% for the day.");
+    log("info", (isLive() ? "Live autopilot started: it proposes, you approve. Max " : "Autopilot started. Max ") + money(L.maxMargin) + " margin, " + L.maxLev + "× leverage, " + L.maxPos + " positions, stop at −" + L.stopPct + "% for the day.");
     clearInterval(timer); timer = setInterval(check, L.every * 60000);
     check();
   }
   function stop(reason) {
     running = false; clearInterval(timer); lockLimits(false);
+    clearProposal();
     setStatus(reason ? "Stopped" : "Off", reason ? "ap-stopped" : "");
     log("stop", reason || "Autopilot stopped by you. Open positions stay open.");
   }
@@ -227,6 +481,14 @@
   g("apLev").addEventListener("input", function () { g("apLevO").textContent = g("apLev").value + "×"; });
   g("apForm").addEventListener("submit", function (e) { e.preventDefault(); });
   g("apPosRows").addEventListener("click", function (e) {
+    var lb = e.target.closest("button[data-close-live]");
+    if (lb) {
+      // real money: the first tap arms the button, the second tap sends the order
+      if (lb.dataset.armed) { closeLive(lb.dataset.closeLive, "by you"); return; }
+      lb.dataset.armed = "1"; lb.textContent = "Confirm";
+      setTimeout(function () { if (lb.isConnected) { delete lb.dataset.armed; lb.textContent = "Close"; } }, 4000);
+      return;
+    }
     var b = e.target.closest("button[data-close]"); if (!b) return;
     acct = Paper.load();
     if (closeById(+b.dataset.close, "by you", "Closed")) render();
@@ -240,6 +502,14 @@
   });
   window.addEventListener("storage", function (e) { if (e.key === Paper.KEY) { acct = Paper.load(); render(); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pulse(); });
+
+  g("apModePaper").addEventListener("click", function () { setMode("paper"); });
+  g("apModeLive").addEventListener("click", function () { setMode("live"); });
+  g("lvMain").addEventListener("click", liveMain);
+  g("lvOff").addEventListener("click", function () { if (running) stop(); HLX.forgetAgent(); live.agent = null; lvMsg("Live trading is off in this tab. Orders already on Hyperliquid, including stop losses, stay there."); renderSetup(); render(); });
+  g("lvApprove").addEventListener("click", approve);
+  g("lvSkip").addEventListener("click", function () { if (proposal && !working) { log("hold", "You skipped the proposal."); clearProposal(); } });
+  document.addEventListener("tessera-auth", syncUser);
 
   writeLimits(state.limits);
   g("apLevO").textContent = g("apLev").value + "×";

@@ -48,15 +48,56 @@
       <section class="dk-hero">
         <div>
           <h1>Autopilot</h1>
-          <p>The agent watches the Elysium majors and opens and closes paper trades inside the limits you set</p>
+          <p id="apLead">The agent watches the Elysium majors and opens and closes paper trades inside the limits you set</p>
         </div>
         <dl class="dk-stats">
-          <div><dt>Paper balance</dt><dd id="apBal">&mdash;</dd></div>
+          <div><dt id="apBalLabel">Paper balance</dt><dd id="apBal">&mdash;</dd></div>
           <div><dt>Equity</dt><dd id="apEq">&mdash;</dd></div>
           <div><dt>Today</dt><dd id="apDay">&mdash;</dd></div>
           <div><dt>Open</dt><dd id="apOpen">&mdash;</dd></div>
         </dl>
       </section>
+
+      <div class="lv-mode" role="group" aria-label="Account">
+        <button type="button" id="apModePaper" aria-pressed="true">Paper</button>
+        <button type="button" id="apModeLive" aria-pressed="false">Live <small>beta</small></button>
+      </div>
+
+      <article class="dk-panel lv-setup" id="lvSetup" hidden>
+        <header class="dk-h">
+          <h2>Live trading</h2>
+          <span class="dk-tag" id="lvTag">Off</span>
+        </header>
+        <div class="lv-body">
+          <p id="lvText"></p>
+          <ul class="lv-facts">
+            <li>Orders are placed on Hyperliquid with real funds from your own account</li>
+            <li>The agent only proposes. Nothing is sent until you press Approve</li>
+            <li>Your wallet signs once to allow a trading key that lives in this tab. The key can trade but cannot withdraw</li>
+          </ul>
+          <div class="lv-actions">
+            <button type="button" class="ap-toggle" id="lvMain">Connect wallet</button>
+            <button type="button" class="dk-btn" id="lvOff" hidden>Turn off live trading</button>
+          </div>
+          <p class="lv-msg" id="lvMsg" role="status" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <article class="dk-panel lv-prop" id="lvProp" hidden aria-live="polite">
+        <header class="dk-h">
+          <h2 id="lvPropTitle">Proposal</h2>
+          <span class="dk-tag" id="lvPropTime"></span>
+        </header>
+        <div class="lv-body">
+          <dl class="lv-dl" id="lvPropDl"></dl>
+          <p class="lv-why" id="lvPropWhy"></p>
+          <div class="lv-actions">
+            <button type="button" class="ap-toggle" id="lvApprove">Approve</button>
+            <button type="button" class="dk-btn" id="lvSkip">Skip</button>
+          </div>
+          <p class="lv-msg" id="lvPropMsg" role="status"></p>
+        </div>
+      </article>
 
       <article class="dk-panel">
         <header class="dk-h">
@@ -78,11 +119,11 @@
             <fieldset class="ap-mk">
               <legend>Markets</legend>
               <label><input type="checkbox" value="HYPE" checked /> HYPE</label>
-              <label><input type="checkbox" value="BTC" checked /> UBTC</label>
-              <label><input type="checkbox" value="ETH" checked /> UETH</label>
-              <label><input type="checkbox" value="SOL" checked /> USOL</label>
+              <label><input type="checkbox" value="BTC" checked /> <span data-sym="BTC">UBTC</span></label>
+              <label><input type="checkbox" value="ETH" checked /> <span data-sym="ETH">UETH</span></label>
+              <label><input type="checkbox" value="SOL" checked /> <span data-sym="SOL">USOL</span></label>
             </fieldset>
-            <p class="ap-hint">Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.</p>
+            <p class="ap-hint" id="apHint">Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.</p>
           </form>
           <div class="ap-feed">
             <p class="ap-sub">Decisions</p>
@@ -124,7 +165,8 @@
         </form>
       </article>
 
-      <p class="dk-note">Paper mode: every order here is simulated against live prices and kept in this browser. No funds move. The autopilot runs only while this page is open and visible, its decisions are made by AI and can lose, and none of this is financial advice. To trade the same account by hand, open <a href="/markets">Markets</a>.</p>
+      <p class="dk-note" id="apNotePaper">Paper mode: every order here is simulated against live prices and kept in this browser. No funds move. The autopilot runs only while this page is open and visible, its decisions are made by AI and can lose, and none of this is financial advice. To trade the same account by hand, open <a href="/markets">Markets</a>.</p>
+      <p class="dk-note" id="apNoteLive" hidden>Live mode (beta): approved orders are real and are placed on Hyperliquid from your own account. You can lose money. The agent's proposals are made by AI and can be wrong, and none of this is financial advice. Proposals appear only while this page is open and visible. Stop losses are placed as orders on Hyperliquid and stay there if you close this page.</p>
     </main>
 
     <footer class="foot">
@@ -139,8 +181,9 @@
 
   <div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
   <script src="paper.js"></script>
+  <script src="hl.js"></script>
   <script src="chat.js"></script>
-  <script src="autopilot.js"></script>
   <script src="/auth.js"></script>
+  <script src="autopilot.js"></script>
 </body>
 </html>

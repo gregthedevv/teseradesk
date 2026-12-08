@@ -213,7 +213,7 @@
             <div class="toc-body">
               <h4>The agent trades perps for you</h4>
               <ul><li>Checks live prices on a schedule and decides: open, close or hold</li><li>Every position it opens has a stop loss</li><li>Shows the reason for each decision</li><li>Stops for the day if equity falls past your limit</li></ul>
-              <p>Paper mode only: no funds move. It runs while the Desk page is open.</p>
+              <p>Paper mode by default: no funds move. Live mode (beta) proposes real orders that you approve. It runs while the Desk page is open.</p>
             </div>
           </details>
           <details class="rv">
@@ -262,13 +262,13 @@
       <p class="sec-eyebrow rv"><span class="dot" aria-hidden="true"></span>FAQ</p>
       <h2 class="sec-title rv">Questions,<br /><em>answered</em></h2>
       <div class="faq">
-        <details class="rv"><summary>Is the autopilot trading real money?</summary><p>No. Everything runs in paper mode: prices are live, the balance is not real, and no funds move.</p></details>
+        <details class="rv"><summary>Is the autopilot trading real money?</summary><p>Not unless you choose to. By default everything runs in paper mode: prices are live, the balance is not real, and no funds move. In Live mode (beta) the agent proposes real orders on your own Hyperliquid account, and nothing is sent until you approve each one.</p></details>
         <details class="rv"><summary>How does the autopilot decide?</summary><p>On each check the agent is given live prices, recent price history and your open positions, and returns one decision: open, close or hold. Its decisions are made by AI and can lose.</p></details>
         <details class="rv"><summary>What stops it from overtrading?</summary><p>Your limits. Margin, leverage, number of positions, allowed markets and a daily loss stop are checked in code before any order is placed, whatever the agent decides.</p></details>
         <details class="rv"><summary>Does it keep running when I close the page?</summary><p>No. The autopilot runs only while the Desk page is open and visible. Open positions stay open, and their stop loss and take profit are checked again when you return.</p></details>
         <details class="rv"><summary>What does the coding agent do?</summary><p>It writes, explains, reviews and debugs code and gives you snippets to copy. It cannot run code or open your files, and its answers can contain mistakes.</p></details>
         <details class="rv"><summary>Where do the prices come from?</summary><p>Mark price, funding, open interest and volume are read from Hyperliquid's public API and refreshed every few seconds</p></details>
-        <details class="rv"><summary>Do I need a wallet or an account?</summary><p>No. Paper trades are kept in this browser only.</p></details>
+        <details class="rv"><summary>Do I need a wallet or an account?</summary><p>Not for paper mode: paper trades are kept in this browser only. Live mode needs your wallet and a funded Hyperliquid account.</p></details>
       </div>
     </div>
   </section>

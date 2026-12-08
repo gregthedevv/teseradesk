@@ -47,7 +47,7 @@
       <p class="legal-date">Docs</p>
       <h1>How Tessera Desk works</h1>
       <p class="legal-lead">One AI agent with two jobs: it trades perps on autopilot in paper mode, and it helps you write code.</p>
-      <p class="legal-short"><b>Paper mode:</b> every order on this site is simulated against live prices. No funds move, and nothing is sent to an exchange or a blockchain.</p>
+      <p class="legal-short"><b>Paper mode is the default:</b> orders are simulated against live prices and no funds move. The Desk also has an optional <b>Live mode (beta)</b>, where the agent proposes real orders on your own Hyperliquid account and nothing is sent until you approve it.</p>
 
       <h2>Quick start</h2>
       <ol>
@@ -73,6 +73,17 @@
         <li>A daily stop: if equity falls by the percentage you set, the autopilot stops for the day.</li>
       </ul>
       <p>The autopilot runs only while the Desk page is open and visible. Closing the tab stops it. Open positions stay open.</p>
+
+      <h2>Live mode (beta)</h2>
+      <p>On the Desk, switch from Paper to Live to trade your own Hyperliquid account with real funds.</p>
+      <ul>
+        <li><b>Connect and sign.</b> Connect your wallet and sign a message to prove it is yours. The wallet is never connected automatically.</li>
+        <li><b>Turn on live trading.</b> Your wallet signs once to approve a trading key that lives in the open tab. On Hyperliquid this kind of key can place and cancel orders but cannot withdraw. It is gone when you close the tab.</li>
+        <li><b>The agent proposes, you approve.</b> Each check can produce one proposal showing the market, size, margin, stop loss and the likely loss if stopped. It expires after 90 seconds. Nothing is sent unless you press Approve.</li>
+        <li><b>Stop loss as a real order.</b> After an approved order fills, a stop loss is placed on Hyperliquid. If it cannot be placed, the position is closed again straight away.</li>
+        <li><b>What you need.</b> USDC already deposited in your Hyperliquid account, and at least $10 per order. Deposits and withdrawals are done on Hyperliquid, not here.</li>
+      </ul>
+      <p>Live mode is new. Start with the smallest size and check your positions and open orders on Hyperliquid itself.</p>
 
       <h2>Agent: coding</h2>
       <p>The <a href="/agent">Agent</a> page is the same AI as a coding assistant. It writes, explains, reviews and debugs code, and puts code in blocks you can copy. It cannot run code, open your files or reach the internet.</p>
@@ -103,7 +114,7 @@
 
       <h2>Good to know</h2>
       <ul>
-        <li>The agent's decisions and answers are made by AI and can be wrong. Paper results do not predict results with real money.</li>
+        <li>The agent's decisions and answers are made by AI and can be wrong. Paper results do not predict results with real money. In Live mode you can lose real money.</li>
         <li>Nothing on this site is financial advice.</li>
         <li>See the <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</li>
       </ul>

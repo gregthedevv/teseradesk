@@ -241,3 +241,131 @@
     grid-template-columns: 54px 60px minmax(0, 1fr);
   }
 }
+
+/* ---------- Live mode ---------- */
+.lv-mode {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.lv-mode button {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 600 12px var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lv-mode button[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+}
+
+.lv-mode small {
+  margin-left: 4px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.lv-mode button:focus-visible,
+.lv-actions button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.lv-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.lv-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.lv-facts li {
+  padding-left: 16px;
+  background: linear-gradient(#fff, #fff) 0 0.6em / 6px 1px no-repeat;
+}
+
+.lv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lv-actions button {
+  cursor: pointer;
+}
+
+.lv-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lv-msg {
+  font-size: 13px !important;
+  color: #fff;
+}
+
+.lv-msg:empty {
+  display: none;
+}
+
+.lv-prop {
+  border-color: #fff;
+}
+
+.lv-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+}
+
+.lv-dl dt {
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lv-dl dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.lv-why {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}

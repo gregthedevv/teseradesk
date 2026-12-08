@@ -51,6 +51,7 @@
       btns[i].classList.toggle("is-in", !!user);
       btns[i].setAttribute("aria-label", user ? "Account: " + (user.address || user.email) : "Sign in");
     }
+    try { document.dispatchEvent(new CustomEvent("tessera-auth", { detail: user })); } catch (e) {}
   }
 
   /* ---------- modal ---------- */
@@ -286,6 +287,8 @@
   window.addEventListener("storage", function (e) {
     if (e.key === KEY && (!user || user.type !== "wallet")) { user = load(); paint(); if (modal && !modal.hidden) render(); }
   });
+  // other scripts on the page (the Desk's live mode) read the signed-in wallet through this
+  window.TesseraAuth = { user: function () { return user; }, open: open };
   paint();
   watchWallet();
 })();
