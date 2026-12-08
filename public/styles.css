@@ -106,27 +106,22 @@ button {
   animation: slideDown 0.7s var(--ease) both;
 }
 
-.logo {
+.wordmark {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: clamp(40px, 4.4vw, 46px);
-  height: clamp(40px, 4.4vw, 46px);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--nav-shadow);
-  transition: transform 0.3s var(--ease);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: clamp(13px, 1.4vw, 15px);
+  letter-spacing: 0.14em;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.25s ease;
 }
 
-.logo img {
-  width: 72%;
-  height: 72%;
-  object-fit: contain;
-  display: block;
-}
-
-.logo:hover {
-  transform: scale(1.04);
+.wordmark:hover {
+  opacity: 0.8;
 }
 
 .nav {
@@ -615,9 +610,8 @@ body.menu-open .header {
     justify-content: space-between;
   }
 
-  .logo {
-    width: 48px;
-    height: 48px;
+  .wordmark {
+    font-size: 15px;
   }
 
   .burger {
