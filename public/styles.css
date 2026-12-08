@@ -1207,6 +1207,21 @@ body.menu-open {
   gap: 14px 32px;
 }
 
+.foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.foot-brand img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
 .foot-links {
   display: flex;
   gap: 24px;
