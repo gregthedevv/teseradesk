@@ -147,13 +147,13 @@
       STEP = w < 300 ? 11 : 15;
       BODY = w < 300 ? 6 : 8;
       CANDLE_MS = (STEP / SPEED) * 1000;
-      LABELS = w >= 300;
+      LABELS = w >= 300 && h >= 120;
       fill();
       draw();
     }
 
     function y(p) {
-      var pad = 18;
+      var pad = h < 90 ? 7 : 18;
       return pad + (1 - (p - lo) / (hi - lo || 1)) * (h - pad * 2);
     }
 
