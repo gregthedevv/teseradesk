@@ -1,6 +1,6 @@
 {
-  "name": "Inkbot — AI agent on Elysium",
-  "short_name": "Inkbot",
+  "name": "TESSERA — Long & short on Elysium",
+  "short_name": "TESSERA",
   "description": "Your AI agent on Elysium. Check tokens, see what's trending, swap and launch.",
   "start_url": "/",
   "scope": "/",
