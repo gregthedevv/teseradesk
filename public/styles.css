@@ -24,9 +24,9 @@
   --stage-h: min(100vh, max(64vw, 540px));
 }
 
-@supports (height: 100dvh) {
+@supports (height: 100svh) {
   :root {
-    --stage-h: min(100dvh, max(64vw, 540px));
+    --stage-h: min(100svh, max(64vw, 540px));
   }
 }
 
@@ -43,6 +43,8 @@ html {
 html,
 body {
   margin: 0;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -543,6 +545,8 @@ body.menu-open {
 }
 
 .sec {
+  overflow-x: hidden;
+  overflow-x: clip;
   padding: clamp(64px, 9vw, 120px) 0;
   border-top: 1px solid var(--line);
 }
@@ -1206,9 +1210,9 @@ body.menu-open .header {
     --stage-h: 100vh;
   }
 
-  @supports (height: 100dvh) {
+  @supports (height: 100svh) {
     :root {
-      --stage-h: 100dvh;
+      --stage-h: 100svh;
     }
   }
 
