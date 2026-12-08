@@ -865,20 +865,10 @@ body.menu-open {
   color: var(--soft);
 }
 
-.row-solid {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
-}
-
-.row-solid p {
-  color: #2b2b2b;
-}
-
 .tablet-wrap {
   display: grid;
   place-items: center;
-  padding: 10px 0 34px;
+  padding: 10px 0 20px;
   background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.2), transparent 62%);
   perspective: 1100px;
 }
@@ -973,47 +963,6 @@ body.menu-open {
   align-items: flex-start;
   gap: 28px clamp(28px, 6vw, 90px);
   margin-top: clamp(28px, 4vw, 48px);
-}
-
-.panel-wrap {
-  flex: 1 1 320px;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  min-height: 320px;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2), transparent 60%);
-  perspective: 1100px;
-}
-
-.panel {
-  position: relative;
-  width: min(70%, 300px);
-  aspect-ratio: 3 / 4;
-  border: 2px solid #9a9a9a;
-  border-radius: 22px;
-  background: #0a0a0a;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 0 6px #1b1b1b;
-  transform: rotateX(18deg) rotateY(24deg) rotateZ(-10deg);
-}
-
-.ring {
-  position: absolute;
-  left: 12%;
-  top: 9%;
-  width: 22%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(#fff 0 38%, #6f6f6f 38% 70%, #2c2c2c 70%);
-  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 48%);
-  mask-image: radial-gradient(circle, transparent 46%, #000 48%);
-}
-
-.lines {
-  position: absolute;
-  inset: 34% 12% 10%;
-  background: repeating-linear-gradient(rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 16px);
-  -webkit-mask-image: linear-gradient(90deg, #000 22%, transparent 26%, transparent 34%, #000 38%, #000 60%, transparent 64%, transparent 72%, #000 76%);
-  mask-image: linear-gradient(90deg, #000 22%, transparent 26%, transparent 34%, #000 38%, #000 60%, transparent 64%, transparent 72%, #000 76%);
 }
 
 .toc {
