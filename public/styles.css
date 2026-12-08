@@ -297,8 +297,9 @@ body.menu-open {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end; /* text sits in the lower right, under the portrait's eye line */
   justify-content: flex-end; /* portrait on the left, text on the right */
+  padding-bottom: calc(var(--stage-h) * 0.06);
 }
 
 .hero-copy {
@@ -308,7 +309,7 @@ body.menu-open {
   flex-direction: column;
   align-items: flex-start;
   max-width: min(680px, 62%);
-  margin-top: calc(var(--stage-h) * 0.16); /* sit a little below centre on desktop */
+  margin-right: 5%;
 }
 
 .headline {
@@ -573,7 +574,7 @@ body.menu-open {
 
 /* --- Live markets: particle stream, prices, 24h moves, heat grid, feed (data from Hyperliquid) --- */
 .od {
-  padding-top: 0;
+  padding-top: clamp(48px, 6vw, 80px);
   --od-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
@@ -1382,7 +1383,7 @@ body.menu-open .header {
   .hero-copy {
     width: 100%;
     max-width: 100%;
-    margin-top: 0;
+    margin-right: 0;
   }
 
   .headline {

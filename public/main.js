@@ -121,7 +121,8 @@
      Same source and market list as the desk in /app. Nothing here is generated. */
   (function () {
     var cv = document.getElementById("odFlow");
-    if (!cv || !cv.getContext) return;
+    var flow = !!(cv && cv.getContext); // the particle stream is optional
+    if (!document.getElementById("odStats")) return;
     var $ = function (id) { return document.getElementById(id); };
     var R = function (a, b) { return a + Math.random() * (b - a); };
     var HL = "https://api.hyperliquid.xyz/info";
@@ -134,7 +135,7 @@
     var ctx = {}, visible = false, loaded = false, feedAt = 0;
 
     /* particle stream (decorative) */
-    var cx = cv.getContext("2d"), W = 0, H = 0, ps = [];
+    var cx = flow ? cv.getContext("2d") : null, W = 0, H = 0, ps = [];
     var shades = [255, 225, 195, 165, 135, 110];
     function size() {
       var d = Math.min(window.devicePixelRatio || 1, 2);
@@ -234,8 +235,8 @@
           el.title = m.sym + " " + r[0] + " " + pct(v, r[0] === "funding" ? 4 : 2);
         });
       });
-      if (best) $("odTag1").textContent = best.m.sym + "-PERP · " + price(ctx[best.m.coin].mark) + " · " + pct(best.c);
-      if (worst && worst.m !== best.m) $("odTag2").textContent = worst.m.sym + "-PERP · " + price(ctx[worst.m.coin].mark) + " · " + pct(worst.c);
+      if (flow && best) $("odTag1").textContent = best.m.sym + "-PERP · " + price(ctx[best.m.coin].mark) + " · " + pct(best.c);
+      if (flow && worst && worst.m !== best.m) $("odTag2").textContent = worst.m.sym + "-PERP · " + price(ctx[worst.m.coin].mark) + " · " + pct(worst.c);
     }
 
     /* feed: one line per market per update */
@@ -284,8 +285,10 @@
     function note() { ni = (ni + 1) % notes.length; $("odNoteT").textContent = notes[ni][0]; $("odNoteS").textContent = notes[ni][1]; }
     function tagMove() { $("odTag1").style.top = R(26, 44) + "%"; $("odTag2").style.top = R(58, 72) + "%"; }
 
-    size(); init();
-    window.addEventListener("resize", function () { size(); init(); if (reduceMotion) still(); });
+    if (flow) {
+      size(); init();
+      window.addEventListener("resize", function () { size(); init(); if (reduceMotion) still(); });
+    }
     refresh();
 
     var every = function (fn, ms) { setInterval(function () { if (visible && !document.hidden) fn(); }, ms); };
@@ -295,6 +298,7 @@
     } else {
       visible = true;
     }
+    if (!flow) return;
     if (reduceMotion) { still(); return; }
     every(note, 4200); every(tagMove, 2600);
     requestAnimationFrame(loop);
