@@ -194,6 +194,28 @@
     document.head.appendChild(s);
   }
 
+  /* ---------- failure reports ---------- */
+  // Tells the site when something failed on this device, so problems on other people's phones can be found and fixed.
+  // A report holds what failed and on which page. It never holds an address, a key, an amount or who you are.
+  var sent = 0, lastMsg = "";
+  function report(kind, msg, where) {
+    msg = String((msg && msg.message) || msg || "").slice(0, 300);
+    if (!msg || msg === lastMsg || sent >= 6) return;
+    if (/User rejected|user denied|cancelled|canceled|^Script error\.?$|ResizeObserver/i.test(msg)) return; // not faults
+    lastMsg = msg; sent++;
+    var body = JSON.stringify({ kind: kind, msg: msg, where: where || "", page: location.pathname });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/log", new Blob([body], { type: "application/json" }))) return;
+      fetch("/api/log", { method: "POST", headers: { "content-type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.TesseraReport = report;
+  window.addEventListener("error", function (e) {
+    if (!e || !e.message) return;
+    report("script", e.message, (e.filename || "").split("/").pop() + ":" + (e.lineno || 0));
+  });
+  window.addEventListener("unhandledrejection", function (e) { report("script", e && e.reason, "promise"); });
+
   /* ---------- start ---------- */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-sign]");

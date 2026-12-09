@@ -21,6 +21,7 @@ try {
 } catch { /* no .env file — use real environment variables */ }
 
 const { handleDesk } = await import('./lib/desk-agent.js');
+const { handleLog } = await import('./lib/client-log.js');
 
 // the same response headers Vercel adds (vercel.json), so the content security policy can be tested locally
 let SITE_HEADERS = [];
@@ -76,6 +77,10 @@ http.createServer(async (req, res) => {
         const { request, abort } = toRequest(req);
         const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'anon';
         return send(res, await handleDesk(request, ip), abort);
+      }
+      if (pathname === '/api/log' && req.method === 'POST') {
+        const { request, abort } = toRequest(req);
+        return send(res, await handleLog(request, req.socket.remoteAddress || 'anon'), abort);
       }
       res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not_found"}');
     }

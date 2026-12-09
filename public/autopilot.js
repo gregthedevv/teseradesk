@@ -300,6 +300,7 @@
   }
 
   /* ---------- live mode: account ---------- */
+  function tell(kind, e) { if (e && e.code === 4001) return; if (window.TesseraReport) window.TesseraReport(kind, e); }
   function eth() { return (window.TesseraAuth && window.TesseraAuth.provider && window.TesseraAuth.provider()) || null; }
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
   function lvMsg(text) { g("lvMsg").textContent = text || ""; }
@@ -425,7 +426,7 @@
       log("info", "Sent " + money(res.amount) + " USDC to " + res.to.slice(0, 6) + "…" + res.to.slice(-4) + " (transaction " + res.hash.slice(0, 10) + "…).");
       sendMsg("Sent " + money(res.amount) + " USDC. Arbitrum confirmed the transfer.");
       g("lvSendAmt").value = "";
-    }).catch(function (e) { sendMsg("Not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
+    }).catch(function (e) { tell("send", e); sendMsg("Not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
   }
   function doDeposit() {
     if (moving || working || !live.user || !eth()) return;
@@ -442,7 +443,7 @@
         log(ok ? "info" : "err", ok ? "Hyperliquid credited the deposit." : "Deposit not visible on Hyperliquid yet. Check before sending more.");
         if (ok) g("lvAmt").value = "";
       });
-    }).catch(function (e) { fundMsg("Deposit not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
+    }).catch(function (e) { tell("deposit", e); fundMsg("Deposit not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
   }
   function doWithdraw() {
     if (moving || working || !live.user || !eth()) return;
@@ -456,7 +457,7 @@
       fundMsg("Hyperliquid accepted the withdrawal. The USDC should reach your wallet on Arbitrum in a few minutes.");
       g("lvAmt").value = "";
       return settle(free, function (v) { return v < free; }, 4);
-    }).catch(function (e) { fundMsg("Withdrawal not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
+    }).catch(function (e) { tell("withdraw", e); fundMsg("Withdrawal not sent: " + friendly(e)); }).then(function () { fundsBusy(false); return refreshLive(); }).then(function () { renderSetup(); render(); });
   }
   function liveMain() {
     if (!live.user) { if (window.TesseraAuth) window.TesseraAuth.open(); return; }
@@ -465,7 +466,7 @@
     HLX.approveAgent(eth(), live.user).then(function (agent) {
       live.agent = agent; lvMsg("");
       log("info", "Live trading turned on for " + live.user.slice(0, 6) + "…" + live.user.slice(-4) + ".");
-    }).catch(function (e) { lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
+    }).catch(function (e) { tell("trading-key", e); lvMsg(friendly(e)); }).then(function () { b.disabled = false; renderSetup(); render(); });
   }
   function setMode(next) {
     if (next === mode) return;
@@ -617,7 +618,7 @@
       var pl = plan({ action: "close", coin: coin }, state.limits || readLimits());
       if (typeof pl === "string") throw new Error(pl);
       return sendClose(pl, why);
-    }).catch(function (e) { log("err", "Close failed: " + friendly(e)); toast("Close failed: " + friendly(e)); })
+    }).catch(function (e) { tell("close", e); log("err", "Close failed: " + friendly(e)); toast("Close failed: " + friendly(e)); })
       .then(function () { working = false; return refreshLive(); }).then(render);
   }
 

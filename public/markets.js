@@ -206,6 +206,7 @@
   function pick(coin) { sel = coin; disarm(); rows(); head(); ticket(); chart(); }
 
   /* ---------- live mode: account ---------- */
+  function tell(kind, e) { if (e && e.code === 4001) return; if (window.TesseraReport) window.TesseraReport(kind, e); }
   function eth() { return (window.TesseraAuth && window.TesseraAuth.provider && window.TesseraAuth.provider()) || null; }
   function wallet() { var u = window.TesseraAuth && window.TesseraAuth.user(); return u && u.type === "wallet" ? u.address.toLowerCase() : null; }
   function shortAddr(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
@@ -292,7 +293,7 @@
     var b = g("mkMain"); b.disabled = true; mkMsg("Approve the trading key in your wallet…");
     HLX.approveAgent(eth(), live.user).then(function (agent) {
       live.agent = agent; mkMsg("");
-    }).catch(function (e) { mkMsg(friendly(e)); }).then(function () { b.disabled = false; return refreshLive(); }).then(paint);
+    }).catch(function (e) { tell("trading-key", e); mkMsg(friendly(e)); }).then(function () { b.disabled = false; return refreshLive(); }).then(paint);
   }
   function setMode(next) {
     if (next === mode || working) return;
@@ -361,6 +362,7 @@
       toast("Real " + pl.side + " opened: " + filled.size + " " + pl.coin + " at " + px(filled.px) + ".");
     }).catch(function (e) {
       keyGone(e);
+      if (!/^Not sent/.test(String(e && e.message))) tell(filled ? "order-protect" : "order", e);
       var msg = friendly(e);
       if (filled) tkMsg("IMPORTANT: " + pl.coin + " is OPEN (" + filled.size + " at " + px(filled.px) + ") but its stop loss or take profit was not placed: " + msg + " Close it below or set them on Hyperliquid.");
       else tkMsg(/^Not sent/.test(msg) ? msg : "Order not opened: " + msg);
@@ -384,7 +386,7 @@
           tkMsg("The leftover stop orders for " + coin + " could not be cancelled. Check your open orders on Hyperliquid.");
         });
       });
-    }).catch(function (e) { keyGone(e); toast("Close failed: " + friendly(e)); })
+    }).catch(function (e) { keyGone(e); tell("close", e); toast("Close failed: " + friendly(e)); })
       .then(function () { working = false; live.fillsAt = 0; return refreshLive(); }).then(function () { paint(); chart(); });
   }
   function positionsLive(body) {
