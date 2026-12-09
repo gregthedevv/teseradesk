@@ -222,6 +222,14 @@
     });
   }
   function openOrders(user) { return info({ type: "frontendOpenOrders", user: user }); }
+  // The account's most recent trades, newest first.
+  function fills(user, count) {
+    return info({ type: "userFills", user: user }).then(function (list) {
+      return (Array.isArray(list) ? list : []).slice(0, count || 15).map(function (f) {
+        return { coin: String(f.coin), what: String(f.dir || (f.side === "B" ? "Buy" : "Sell")), size: +f.sz, px: +f.px, pnl: +f.closedPnl || 0, fee: +f.fee || 0, time: +f.time };
+      });
+    });
+  }
 
   /* ---------- the trading key for this tab ---------- */
   function loadAgent(user) {
@@ -463,7 +471,7 @@
 
   root.TesseraHL = {
     TESTNET: TESTNET, API: API,
-    meta: meta, mids: mids, account: account, openOrders: openOrders,
+    meta: meta, mids: mids, account: account, openOrders: openOrders, fills: fills,
     loadAgent: loadAgent, forgetAgent: forgetAgent, approveAgent: approveAgent,
     walletUsdc: walletUsdc, gasInfo: gasInfo, deposit: deposit, sendUsdc: sendUsdc, withdraw: withdraw, MIN_DEPOSIT: MIN_DEPOSIT, BRIDGE: ARB.BRIDGE,
     setLeverage: setLeverage, marketOrder: marketOrder, protect: protect, cancelTriggers: cancelTriggers,

@@ -24,7 +24,7 @@
   // live mode: the real Hyperliquid account of the signed-in wallet (the same one the Desk uses)
   var HLX = window.TesseraHL;
   var mode = "paper";
-  var live = { user: null, agent: null, acct: null, meta: null, error: "" };
+  var live = { user: null, agent: null, acct: null, meta: null, error: "", fills: null, fillsAt: 0 };
   var working = false;                 // a real order is being sent
   var armedOpen = 0, armedClose = null; // real orders need a second tap: what is waiting for it
   var isLive = function () { return mode === "live"; };
@@ -83,7 +83,7 @@
     }).then(function () {
       return isLive() ? refreshLive() : null;
     }).then(function () {
-      rows(); head(); ticket(); positions(); checkTriggers();
+      rows(); head(); ticket(); positions(); fillsTable(); checkTriggers();
     }).catch(function () {});
   }
 
@@ -236,18 +236,37 @@
         });
       });
       live.acct = r[0]; live.meta = r[2]; live.error = "";
+      // the trade history changes rarely: read it at most every 30 seconds, and straight after one of our own orders
+      if (Date.now() - live.fillsAt < 30000) return;
+      live.fillsAt = Date.now();
+      return HLX.fills(user, 15).then(function (f) { if (live.user === user) live.fills = f; }).catch(function () {});
     }).catch(function () { live.error = "Your Hyperliquid account could not be loaded. Check your connection."; });
   }
   function syncUser() {
     var w = wallet();
     if (w === live.user) { if (isLive()) setup(); return; }
-    live.user = w; live.acct = null; live.agent = w ? HLX.loadAgent(w) : null;
+    live.user = w; live.acct = null; live.fills = null; live.fillsAt = 0; live.agent = w ? HLX.loadAgent(w) : null;
     disarm();
     if (!isLive()) return;
     paint();
     refreshLive().then(paint);
   }
-  function paint() { setup(); rows(); head(); ticket(); positions(); }
+  function fillsTable() {
+    var box = g("mkFillsBox"), body = g("mkFills"), f = live.fills;
+    box.hidden = !(isLive() && live.user);
+    if (box.hidden) return;
+    if (!f || !f.length) {
+      body.innerHTML = '<tr class="dk-empty"><td colspan="7"></td></tr>';
+      body.querySelector("td").textContent = f ? "No trades on this account yet." : "Loading your trades…";
+      return;
+    }
+    body.innerHTML = f.map(function (x) {
+      var d = new Date(x.time), when = d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      var pnl = x.pnl ? '<span class="' + (x.pnl >= 0 ? "dk-up" : "dk-down") + '">' + (x.pnl >= 0 ? "+" : "−") + "$" + Math.abs(x.pnl).toFixed(2) + "</span>" : "—";
+      return "<tr><td>" + esc(when) + "</td><td>" + esc(x.coin) + "</td><td>" + esc(x.what) + "</td><td>" + esc(x.size) + "</td><td>" + px(x.px) + "</td><td>" + pnl + "</td><td>$" + x.fee.toFixed(x.fee < 1 ? 3 : 2) + "</td></tr>";
+    }).join("");
+  }
+  function paint() { setup(); rows(); head(); ticket(); positions(); fillsTable(); }
   function setup() {
     var main = g("mkMain"), tag = g("mkTag"), text = g("mkText"), u = window.TesseraAuth && window.TesseraAuth.user();
     g("mkOff").hidden = !live.agent;
@@ -345,7 +364,7 @@
       var msg = friendly(e);
       if (filled) tkMsg("IMPORTANT: " + pl.coin + " is OPEN (" + filled.size + " at " + px(filled.px) + ") but its stop loss or take profit was not placed: " + msg + " Close it below or set them on Hyperliquid.");
       else tkMsg(/^Not sent/.test(msg) ? msg : "Order not opened: " + msg);
-    }).then(function () { working = false; return refreshLive(); }).then(function () { paint(); chart(); });
+    }).then(function () { working = false; live.fillsAt = 0; return refreshLive(); }).then(function () { paint(); chart(); });
   }
   function closeLive(coin) {
     if (working || !ready()) return;
@@ -366,7 +385,7 @@
         });
       });
     }).catch(function (e) { keyGone(e); toast("Close failed: " + friendly(e)); })
-      .then(function () { working = false; return refreshLive(); }).then(function () { paint(); chart(); });
+      .then(function () { working = false; live.fillsAt = 0; return refreshLive(); }).then(function () { paint(); chart(); });
   }
   function positionsLive(body) {
     var a = live.acct;
