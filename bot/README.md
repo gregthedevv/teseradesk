@@ -24,10 +24,12 @@ posts from X as untrusted text.
 
 | Variable | Needed | What it is |
 |---|---|---|
-| `X_API_KEY`, `X_API_SECRET` | yes | API Key and Secret of your app in the X Developer Console |
-| `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | yes | Access Token and Secret for @tesseradesk, made with Read and Write permission |
+| `X_CLIENT_ID`, `X_CLIENT_SECRET` | yes | OAuth 2.0 Client ID and Secret of your app in the X Developer Console |
+| `X_ACCESS_TOKEN`, `X_REFRESH_TOKEN` | yes | OAuth 2.0 Access Token and Refresh Token made for the bot account (needs tweet.read, tweet.write, users.read, offline.access; list.read to read your List). The bot renews the access token every two hours by itself |
+| `X_BEARER_TOKEN` | advised | The app's Bearer Token. Used for reading mentions and your List |
+| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_SECRET` | only for old apps | OAuth 1.0a instead of OAuth 2.0. X no longer offers it for apps made from December 2026 |
 | `ANTHROPIC_API_KEY` | yes | Same key as the website |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | strongly advised | The same Upstash store as the website (copy from Vercel). Without it a restart forgets what was answered |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | yes | The same Upstash store as the website (copy from Vercel). It keeps the renewed X sign-in and what was already answered across restarts |
 | `X_LIST_ID` | advised | Number at the end of your X List's link: the accounts the bot reads for news |
 | `POST_HOURS_WIB` | no | Hours for the market update, Jakarta time. Default `8,20` |
 | `DRY_RUN` | no | `1` = write posts to the log only |

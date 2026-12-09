@@ -86,9 +86,11 @@ async function tick(){
 }
 
 async function main(){
-  for (const k of ['ANTHROPIC_API_KEY', 'X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET']) if (!(process.env[k] || '').trim()) { console.error('Missing setting:', k); process.exit(1); }
+  const lack = [...(process.env.ANTHROPIC_API_KEY || '').trim() ? [] : ['ANTHROPIC_API_KEY'], ...X.missing()];
+  if (lack.length) { console.error('Missing setting(s):', lack.join(', ')); process.exit(1); }
+  if (X.mode() === 'oauth2' && !S.hasStore()) console.error('Warning: without KV_REST_API_URL and KV_REST_API_TOKEN the renewed X sign-in is kept in memory only, and after a restart the bot needs a fresh X_REFRESH_TOKEN.');
   self = await X.me();
-  log(`running as @${self.username} (${self.id})${DRY ? ', DRY RUN: nothing will be posted' : ''}; store: ${S.hasStore() ? 'Redis' : 'memory only'}; digests at ${HOURS.join(', ')}:00 WIB; X list: ${process.env.X_LIST_ID || 'none'}`);
+  log(`running as @${self.username} (${self.id})${DRY ? ', DRY RUN: nothing will be posted' : ''}; sign-in: ${X.mode() === 'oauth1' ? 'OAuth 1.0a' : 'OAuth 2.0'}; store: ${S.hasStore() ? 'Redis' : 'memory only'}; digests at ${HOURS.join(', ')}:00 WIB; X list: ${process.env.X_LIST_ID || 'none'}`);
   await tick();
   setInterval(tick, POLL);
   setInterval(() => log('X reads so far:', JSON.stringify(X.reads)), 6 * 3600_000);

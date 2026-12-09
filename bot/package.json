@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "description": "The @tesseradesk bot on X: answers crypto questions in mentions and posts a market summary on a schedule",
-  "engines": { "node": ">=20" },
-  "scripts": { "start": "node index.mjs", "test": "node test.mjs" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node test.mjs && node test-oauth2.mjs"
+  }
 }
