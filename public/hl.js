@@ -203,7 +203,7 @@
     if (metaCache) return Promise.resolve(metaCache);
     return info({ type: "meta" }).then(function (m) {
       var map = {};
-      m.universe.forEach(function (u, i) { map[u.name] = { asset: i, szDecimals: u.szDecimals, maxLeverage: u.maxLeverage }; });
+      m.universe.forEach(function (u, i) { if (!u.isDelisted) map[u.name] = { asset: i, szDecimals: u.szDecimals, maxLeverage: u.maxLeverage, isolated: !!u.onlyIsolated }; });
       metaCache = map;
       return map;
     });
@@ -294,8 +294,9 @@
   }
   function orderWire(asset, isBuy, px, sz, reduceOnly, type) { return { a: asset, b: isBuy, p: wire(px), s: wire(sz), r: reduceOnly, t: type }; }
 
-  function setLeverage(agent, asset, lev) {
-    return exchange(agent, { type: "updateLeverage", asset: asset, isCross: true, leverage: lev });
+  // Some markets only allow isolated margin; pass isolated = true for those.
+  function setLeverage(agent, asset, lev, isolated) {
+    return exchange(agent, { type: "updateLeverage", asset: asset, isCross: !isolated, leverage: lev });
   }
   // Market order = limit order that must fill now (IOC) at no worse than `slip` away from the mid price
   function marketOrder(agent, m, isBuy, sz, mid, slip, reduceOnly) {

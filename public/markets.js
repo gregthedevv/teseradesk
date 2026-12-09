@@ -10,12 +10,11 @@
   var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
   var HL = "https://api.hyperliquid.xyz/info";
-  var MARKETS = [
-    { coin: "HYPE", sym: "HYPE", name: "Hyperliquid", full: "Hyperliquid", ico: "H" },
-    { coin: "BTC", sym: "BTC", name: "Bitcoin", full: "Bitcoin", ico: "₿" },
-    { coin: "ETH", sym: "ETH", name: "Ethereum", full: "Ethereum", ico: "Ξ" },
-    { coin: "SOL", sym: "SOL", name: "Solana", full: "Solana", ico: "S" }
-  ];
+  // Every perp on Hyperliquid's main exchange, read live. Until the first answer arrives the page shows the majors.
+  var NAMES = { HYPE: "Hyperliquid", BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana" };
+  var MARKETS = ["HYPE", "BTC", "ETH", "SOL"].map(mk);
+  var SHOWN = 25; // rows listed when nothing is searched: the most traded markets
+  function mk(coin, maxLev) { return { coin: coin, sym: coin, name: NAMES[coin] || "", full: NAMES[coin] || "", ico: coin.replace(/^k(?=[A-Z])/, "").charAt(0).toUpperCase(), maxLev: maxLev || 25 }; }
   var Paper = window.TesseraPaper;
   var ctx = {}, sel = "HYPE", side = "long", tf = "1d";
   var acct = Paper.load();
@@ -37,6 +36,8 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // a trade size: plain digits with thousands separators, never an exponent
+  function qty(v) { v = +v; if (!isFinite(v)) return "—"; return v >= 1000 ? Math.round(v).toLocaleString("en-US") : String(+v.toPrecision(4)); }
   function fin(v) { return v != null && isFinite(v); }
   function px(v) {
     if (!fin(v)) return "—";
@@ -70,11 +71,14 @@
   function refresh() {
     return post({ type: "metaAndAssetCtxs" }).then(function (res) {
       var meta = res[0], ctxs = res[1];
+      var list = [];
       meta.universe.forEach(function (u, i) {
-        if (!MARKETS.some(function (m) { return m.coin === u.name; })) return;
         var c = ctxs[i];
+        if (u.isDelisted || !c || !(+c.markPx > 0) || !/^[A-Za-z0-9]{1,16}$/.test(u.name)) return;
+        list.push(mk(u.name, Math.max(1, Math.round(+u.maxLeverage) || 1)));
         ctx[u.name] = { mark: +c.markPx, oracle: +c.oraclePx, prev: +c.prevDayPx, vol: +c.dayNtlVlm, oi: +c.openInterest * +c.markPx, fund: +c.funding };
       });
+      if (list.length) MARKETS = list.sort(function (a, b) { return (ctx[b.coin].vol || 0) - (ctx[a.coin].vol || 0); }); // most traded first
     }).catch(function () {
       if (!Object.keys(ctx).length) {
         g("pmRows").innerHTML = '<tr><td colspan="3" style="text-align:left;color:var(--muted)">Prices are not available right now.</td></tr>';
@@ -87,11 +91,26 @@
     }).catch(function () {});
   }
 
+  // The rows to list: what the search finds, or else the most traded markets. The selected market and any market
+  // with an open position are always in the list.
+  function listed() {
+    var q = g("pmSearch").value.trim().toUpperCase(), out;
+    if (q) out = MARKETS.filter(function (m) { return m.coin.toUpperCase().indexOf(q) > -1 || m.name.toUpperCase().indexOf(q) > -1; }).slice(0, 60);
+    else {
+      var keep = {}; keep[sel] = 1;
+      acct.pos.forEach(function (p) { keep[p.coin] = 1; });
+      if (live.acct) live.acct.pos.forEach(function (p) { keep[p.coin] = 1; });
+      out = MARKETS.filter(function (m, i) { return i < SHOWN || keep[m.coin]; });
+    }
+    g("pmCount").textContent = q ? (out.length ? out.length + " found" : "No market matches that. Try the ticker, for example DOGE.")
+      : MARKETS.length > out.length ? "Showing the " + out.length + " most traded of " + MARKETS.length + " markets. Search to find the rest." : "";
+    return out;
+  }
   function rows() {
-    g("pmRows").innerHTML = MARKETS.map(function (m) {
+    g("pmRows").innerHTML = listed().map(function (m) {
       var c = ctx[m.coin] || {}, d = ch(m.coin);
-      return '<tr data-coin="' + m.coin + '" aria-selected="' + (m.coin === sel) + '" tabindex="0"><td><span class="dk-tk"><i>' + m.ico +
-        "</i><span><b>" + lbl(m) + "-PERP</b><small>" + (isLive() ? m.full : m.name) + "</small></span></span></td><td>" + px(c.mark) +
+      return '<tr data-coin="' + esc(m.coin) + '" aria-selected="' + (m.coin === sel) + '" tabindex="0"><td><span class="dk-tk"><i>' + esc(m.ico) +
+        "</i><span><b>" + esc(m.coin) + "-PERP</b><small>" + esc(m.name || "up to " + m.maxLev + "×") + "</small></span></span></td><td>" + px(c.mark) +
         '</td><td class="' + (d >= 0 ? "dk-up" : "dk-down") + '">' + pct(d) + "</td></tr>";
     }).join("");
     var set = function (id, c) { if (ctx[c]) g(id).textContent = px(ctx[c].mark); };
@@ -135,14 +154,15 @@
   }
 
   function ticket() {
-    var c = calc(), m = market(sel), go = g("tkGo");
+    var m = market(sel), go = g("tkGo"), top = Math.min(25, m.maxLev || 25); // never above what the exchange allows here
+    if (+g("tkLev").max !== top) g("tkLev").max = top;
+    var c = calc();
     g("tkLevO").textContent = g("tkLev").value + "×";
     g("tkEntry").textContent = c ? px(c.entry) : "—";
     g("tkFee").textContent = c ? "$" + c.fee.toFixed(2) : "—";
     go.classList.toggle("short", side === "short");
     if (isLive()) {
-      var mm = live.meta && live.meta[sel], top = Math.min(25, (mm && mm.maxLeverage) || 25);
-      if (+g("tkLev").max !== top) { g("tkLev").max = top; g("tkLevO").textContent = g("tkLev").value + "×"; c = calc(); }
+      var mm = live.meta && live.meta[sel];
       var sz = c && mm ? HLX.floorSz(c.notional / c.entry, mm.szDecimals) : 0;
       g("tkSize").textContent = sz > 0 ? sz + " " + m.coin + " · " + usd(sz * c.entry) : "—";
       g("tkLiq").textContent = "shown once open";
@@ -153,8 +173,7 @@
       go.disabled = working;
       return;
     }
-    if (+g("tkLev").max !== 25) g("tkLev").max = 25;
-    g("tkSize").textContent = c ? c.size.toPrecision(4) + " " + m.sym + " · " + usd(c.notional) : "—";
+    g("tkSize").textContent = c ? qty(c.size) + " " + m.sym + " · " + usd(c.notional) : "—";
     g("tkLiq").textContent = c ? px(c.liq) : "—";
     g("tkBalL").textContent = "Paper balance";
     g("tkBal").textContent = "$" + acct.bal.toFixed(2) + " USDC";
@@ -170,7 +189,7 @@
     var p = Paper.open(acct, m, side, c, num(g("tkTp").value), num(g("tkSl").value));
     if (typeof p === "string") return toast(p);
     save(); positions(); ticket(); chart();
-    toast("Paper " + side + " opened: " + c.size.toPrecision(4) + " " + m.sym + " at " + px(c.entry) + " (" + c.lev + "\u00d7).");
+    toast("Paper " + side + " opened: " + qty(c.size) + " " + m.sym + " at " + px(c.entry) + " (" + c.lev + "\u00d7).");
   }
 
   function pnl(p) { return Paper.pnl(p, mark(p.coin)); }
@@ -196,7 +215,7 @@
     }
     body.innerHTML = acct.pos.map(function (p) {
       var v = pnl(p), r = v / p.margin * 100, sd = p.side === "short" ? "short" : "long";
-      return '<tr><td><span class="dk-sd ' + sd + '">' + sd + "</span>" + esc(p.sym) + " <small>" + esc(p.lev) + "×" + (p.by === "autopilot" ? " · autopilot" : "") + "</small></td><td>" + (+p.size).toPrecision(4) +
+      return '<tr><td><span class="dk-sd ' + sd + '">' + sd + "</span>" + esc(p.sym) + " <small>" + esc(p.lev) + "×" + (p.by === "autopilot" ? " · autopilot" : "") + "</small></td><td>" + qty(p.size) +
         "</td><td>" + px(p.entry) + "</td><td>" + px(mark(p.coin)) + "</td><td>" + px(p.liq) +
         '</td><td class="' + (v >= 0 ? "dk-up" : "dk-down") + '">' + (v >= 0 ? "+" : "−") + "$" + Math.abs(v).toFixed(2) + " <small>(" + pct(r) + ")</small></td>" +
         '<td><button type="button" data-close="' + (+p.id) + '">Close</button></td></tr>';
@@ -348,7 +367,7 @@
       pl = planLive(); // prices and the account may have moved since the first tap
       if (typeof pl === "string") throw new Error("Not sent: " + pl);
       tkMsg("Setting leverage…");
-      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev);
+      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev, pl.m.isolated);
     }).then(function () {
       tkMsg("Sending the order…");
       return HLX.marketOrder(live.agent, pl.m, pl.side === "long", pl.size, pl.mid, 0.01, false);
@@ -407,6 +426,7 @@
     }).join("");
   }
 
+  g("pmSearch").addEventListener("input", rows);
   g("pmRows").addEventListener("click", function (e) {
     var tr = e.target.closest("tr[data-coin]"); if (tr) pick(tr.dataset.coin);
   });

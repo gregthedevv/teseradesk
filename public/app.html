@@ -47,7 +47,7 @@
       <section class="dk-hero">
         <div>
           <h1>Autopilot</h1>
-          <p id="apLead">The agent watches the majors and opens and closes paper trades inside the limits you set</p>
+          <p id="apLead">The agent watches the markets you pick and opens and closes paper trades inside the limits you set</p>
         </div>
         <dl class="dk-stats">
           <div><dt id="apBalLabel">Paper balance</dt><dd id="apBal">&mdash;</dd></div>
@@ -149,11 +149,16 @@
               <select id="apMove"><option value="0">Off</option><option value="0.3">0.3%</option><option value="0.5" selected>0.5%</option><option value="1">1%</option><option value="2">2%</option></select>
             </label>
             <fieldset class="ap-mk">
-              <legend>Markets</legend>
-              <label><input type="checkbox" value="HYPE" checked /> HYPE</label>
-              <label><input type="checkbox" value="BTC" checked /> <span data-sym="BTC">BTC</span></label>
-              <label><input type="checkbox" value="ETH" checked /> <span data-sym="ETH">ETH</span></label>
-              <label><input type="checkbox" value="SOL" checked /> <span data-sym="SOL">SOL</span></label>
+              <legend>Markets to watch (up to 6)</legend>
+              <span class="ap-mk-list" id="apMkList">
+                <label><input type="checkbox" value="HYPE" checked /> HYPE</label>
+                <label><input type="checkbox" value="BTC" checked /> BTC</label>
+                <label><input type="checkbox" value="ETH" checked /> ETH</label>
+                <label><input type="checkbox" value="SOL" checked /> SOL</label>
+              </span>
+              <label class="ap-mk-add">Add a market
+                <select id="apAdd"><option value="">Choose from all markets&hellip;</option></select>
+              </label>
             </fieldset>
             <p class="ap-hint" id="apHint">Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.</p>
           </form>

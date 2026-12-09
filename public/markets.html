@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Markets — Tessera Desk</title>
-  <meta name="description" content="Go long or short on the majors by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
+  <meta name="description" content="Go long or short on any Hyperliquid perp by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
 
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="/favicon.png" />
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tessera Desk" />
   <meta property="og:title" content="Markets — Tessera Desk" />
-  <meta property="og:description" content="Go long or short on the majors by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
+  <meta property="og:description" content="Go long or short on any Hyperliquid perp by hand: paper mode with live prices, or Live mode on your own Hyperliquid account." />
   <meta property="og:url" content="https://tesseradesk.app/markets" />
   <meta property="og:image" content="https://tesseradesk.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -45,8 +45,8 @@
     <main class="wrap dk">
       <section class="dk-hero">
         <div>
-          <h1>Trade the majors</h1>
-          <p>Go long or short on the majors on Hyperliquid</p>
+          <h1>Trade any perp</h1>
+          <p>Go long or short on every perp on Hyperliquid's main exchange. Search for a market, or pick from the most traded</p>
         </div>
         <dl class="dk-stats">
           <div><dt>HYPE</dt><dd id="dkHype">&mdash;</dd></div>
@@ -83,15 +83,20 @@
 
       <article class="dk-panel">
         <header class="dk-h">
-          <h2>Perps &middot; majors</h2>
+          <h2>Perps &middot; all markets</h2>
           <span class="dk-tag" id="pmTag">Paper mode &middot; live prices</span>
         </header>
         <div class="dk-term">
           <div class="dk-mk">
+            <label class="dk-sr" for="pmSearch">Search markets</label>
+            <input class="dk-search" id="pmSearch" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search all markets, e.g. DOGE" />
+            <p class="dk-count" id="pmCount" role="status" aria-live="polite"></p>
+            <div class="dk-mk-list">
             <table class="dk-table">
               <thead><tr><th>Market</th><th>Mark</th><th>24h</th></tr></thead>
               <tbody id="pmRows"></tbody>
             </table>
+            </div>
           </div>
 
           <div class="dk-ch">

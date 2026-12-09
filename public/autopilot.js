@@ -38,8 +38,30 @@
   function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   /* ---------- helpers ---------- */
-  function market(c) { for (var i = 0; i < MARKETS.length; i++) if (MARKETS[i].coin === c) return MARKETS[i]; return null; }
+  // any market the exchange currently quotes; the majors keep their fuller entries
+  function market(c) {
+    for (var i = 0; i < MARKETS.length; i++) if (MARKETS[i].coin === c) return MARKETS[i];
+    return typeof c === "string" && marks[c] > 0 ? { coin: c, sym: c, name: c } : null;
+  }
+  /* ---------- markets to watch ---------- */
+  var MAX_WATCHED = 6, universe = []; // every market, most traded first, once prices have loaded
+  function pickedBoxes() { return Array.prototype.slice.call(g("apMkList").querySelectorAll("input")); }
+  function addPick(coin, checked) {
+    if (!/^[A-Za-z0-9]{1,16}$/.test(coin) || pickedBoxes().some(function (b) { return b.value === coin; })) return;
+    var label = document.createElement("label"), box = document.createElement("input");
+    box.type = "checkbox"; box.value = coin; box.checked = !!checked;
+    label.appendChild(box); label.appendChild(document.createTextNode(" " + coin));
+    g("apMkList").appendChild(label);
+  }
+  function fillAdd() {
+    var sel = g("apAdd"), have = {};
+    pickedBoxes().forEach(function (b) { have[b.value] = 1; });
+    while (sel.options.length > 1) sel.remove(1);
+    universe.forEach(function (c) { if (have[c]) return; var o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+  }
   function mark(c) { return marks[c] || null; }
+  // a trade size: plain digits with thousands separators, never an exponent
+  function qty(v) { v = +v; if (!isFinite(v)) return "—"; return v >= 1000 ? Math.round(v).toLocaleString("en-US") : String(+v.toPrecision(4)); }
   function fin(v) { return v != null && isFinite(v); }
   function px(v) {
     if (!fin(v) || !v) return "—";
@@ -59,7 +81,7 @@
 
   /* ---------- limits ---------- */
   function readLimits() {
-    var mk = Array.prototype.filter.call(document.querySelectorAll(".ap-mk input"), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var mk = pickedBoxes().filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
     return {
       maxMargin: clampNum(g("apMargin").value, 1, 5000, 100),
       maxLev: Math.round(clampNum(g("apLev").value, 1, 25, 3)),
@@ -75,7 +97,9 @@
     g("apMargin").value = L.maxMargin; g("apLev").value = L.maxLev; g("apPos").value = L.maxPos;
     g("apStop").value = L.stopPct; g("apEvery").value = L.every;
     g("apMove").value = String(L.movePct == null ? 0.5 : L.movePct);
-    Array.prototype.forEach.call(document.querySelectorAll(".ap-mk input"), function (c) { c.checked = (L.markets || []).indexOf(c.value) > -1; });
+    (L.markets || []).forEach(function (c) { addPick(c, true); }); // markets added on an earlier visit
+    pickedBoxes().forEach(function (c) { c.checked = (L.markets || []).indexOf(c.value) > -1; });
+    fillAdd();
   }
   function lockLimits(on) {
     Array.prototype.forEach.call(g("apForm").querySelectorAll("input, select"), function (el) { el.disabled = on; });
@@ -157,7 +181,7 @@
       var sd = document.createElement("span"); sd.className = "dk-sd " + (p.side === "short" ? "short" : "long"); sd.textContent = p.side === "short" ? "short" : "long";
       var sm = document.createElement("small"); sm.textContent = " " + p.lev + "×" + (p.by === "autopilot" ? " · autopilot" : "");
       first.appendChild(sd); first.appendChild(document.createTextNode(String(p.sym))); first.appendChild(sm);
-      cell((+p.size).toPrecision(4)); cell(px(p.entry)); cell(px(mark(p.coin))); cell(p.sl ? px(p.sl) : "—");
+      cell(qty(p.size)); cell(px(p.entry)); cell(px(mark(p.coin))); cell(p.sl ? px(p.sl) : "—");
       cell(signed(v) + " (" + pct(v / p.margin * 100) + ")", v >= 0 ? "dk-up" : "dk-down");
       var act = cell(""), btn = document.createElement("button");
       btn.type = "button"; btn.textContent = "Close"; btn.dataset.close = p.id; act.appendChild(btn);
@@ -197,7 +221,15 @@
     return fetch(HL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "metaAndAssetCtxs" }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (res) {
-        res[0].universe.forEach(function (u, i) { var m = +res[1][i].markPx; if (m > 0) marks[u.name] = m; });
+        var vol = {};
+        res[0].universe.forEach(function (u, i) {
+          var m = +res[1][i].markPx;
+          if (u.isDelisted || !(m > 0)) return;
+          marks[u.name] = m; vol[u.name] = +res[1][i].dayNtlVlm || 0;
+        });
+        var first = !universe.length;
+        universe = Object.keys(vol).filter(function (c) { return /^[A-Za-z0-9]{1,16}$/.test(c); }).sort(function (a, b) { return vol[b] - vol[a]; });
+        if (first) fillAdd();
         return true;
       })
       .catch(function () { return false; });
@@ -478,9 +510,8 @@
     g("lvSetup").hidden = !on; g("apReset").hidden = on;
     g("apNotePaper").hidden = on; g("apNoteLive").hidden = !on;
     g("apBalLabel").textContent = on ? "Free margin" : "Paper balance";
-    g("apLead").textContent = on ? "The agent watches the majors and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the majors and opens and closes paper trades inside the limits you set";
+    g("apLead").textContent = on ? "The agent watches the markets you pick and proposes real trades on your Hyperliquid account. Nothing is sent until you approve" : "The agent watches the markets you pick and opens and closes paper trades inside the limits you set";
     g("apHint").textContent = on ? "Limits are checked in code before a proposal is shown and again before an approved order is sent. Stop the autopilot to change them." : "Limits are checked in code before any order is placed, whatever the agent decides. Stop the autopilot to change them.";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-sym]"), function (el) { el.textContent = on ? el.dataset.sym : market(el.dataset.sym).sym; });
     if (on) { live.user = null; syncUser(); renderSetup(); }
     render(); pulse();
   }
@@ -576,7 +607,7 @@
       if (typeof pl === "string") throw new Error("Not sent: " + pl);
       if (pl.action === "close") return sendClose(pl, "approved by you");
       out.textContent = "Setting leverage…";
-      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev).then(function () {
+      return HLX.setLeverage(live.agent, pl.m.asset, pl.lev, pl.m.isolated).then(function () {
         out.textContent = "Sending the order…";
         return HLX.marketOrder(live.agent, pl.m, pl.side === "long", pl.size, pl.mid, 0.01, false);
       }).then(function (fill) {
@@ -630,6 +661,7 @@
   function start() {
     var L = readLimits();
     if (!L.markets.length) return toast("Pick at least one market.");
+    if (L.markets.length > MAX_WATCHED) return toast("Pick up to " + MAX_WATCHED + " markets. Untick some first.");
     if (!(window.TesseraAuth && window.TesseraAuth.user())) { toast("Sign in to start the autopilot."); if (window.TesseraAuth) window.TesseraAuth.open(); return; }
     if (isLive() && !ready()) return toast("Turn on live trading first.");
     state.limits = L; saveState(); writeLimits(L);
@@ -679,6 +711,13 @@
   g("lvOff").addEventListener("click", function () { if (running) stop(); HLX.forgetAgent(); live.agent = null; lvMsg("Live trading is off in this tab. Orders already on Hyperliquid, including stop losses, stay there."); renderSetup(); render(); });
   g("lvDeposit").addEventListener("click", doDeposit);
   g("lvWithdraw").addEventListener("click", doWithdraw);
+  g("apAdd").addEventListener("change", function () {
+    var c = this.value; this.value = "";
+    if (!c) return;
+    var on = pickedBoxes().filter(function (b) { return b.checked; }).length < MAX_WATCHED;
+    addPick(c, on); fillAdd();
+    if (!on) toast(c + " was added but not ticked: " + MAX_WATCHED + " markets are already picked.");
+  });
   g("lvSend").addEventListener("click", doSend);
   ["lvSendTo", "lvSendAmt"].forEach(function (id) { g(id).addEventListener("input", function () { if (!sendArmed) return; sendArmed = ""; delete g("lvSend").dataset.armed; g("lvSend").textContent = "Send"; sendMsg(""); }); });
   g("lvApprove").addEventListener("click", approve);

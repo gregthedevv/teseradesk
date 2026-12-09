@@ -14,7 +14,7 @@ straight to Hyperliquid (`public/hl.js`); the site never holds funds or keys.
 | `/` | Home: hero, live markets, what the agent does, FAQ |
 | `/app` | **Desk**: the autopilot. Set limits, press Start, read each decision |
 | `/agent` | **Agent**: the same AI as a coding assistant |
-| `/markets` | **Markets**: trade by hand (HYPE, BTC, ETH, SOL perps): the same paper account, or Live mode on your own Hyperliquid account |
+| `/markets` | **Markets**: trade by hand (every perp on Hyperliquid's main exchange): the same paper account, or Live mode on your own Hyperliquid account |
 | `/docs`, `/terms`, `/privacy` | Docs and legal |
 
 ## Layout

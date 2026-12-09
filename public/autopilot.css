@@ -461,3 +461,23 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/* markets to watch: the ticked list, then a menu of every other market */
+.ap-mk-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  flex: 1 1 100%;
+}
+
+.ap-mk .ap-mk-add {
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
