@@ -35,6 +35,10 @@ lib/desk-agent.js  the agent: modes "autopilot", "code" and "ask"
 server.js          run everything locally with `npm install && npm run build && npm start`
 ```
 
+## X bot
+
+`bot/` is the @tesseradesk bot on X (crypto answers in mentions, scheduled market updates). It runs separately on Railway; see `bot/README.md`.
+
 ## Sign-in
 
 The Sign button uses [Privy](https://privy.io): email, Google or a wallet. Email and Google accounts get a wallet made by Privy.
