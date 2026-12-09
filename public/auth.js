@@ -229,7 +229,18 @@
     user: user,
     open: sign,
     // resolves to the access token the agent endpoint needs, or null when not signed in
-    token: function () { return P && P.token ? P.token() : Promise.resolve(null); },
+    token: function () {
+      if (P && st().ready) return P.token ? P.token() : Promise.resolve(null);
+      if (failed || (!wasSignedIn() && asked === false)) return Promise.resolve(null); // never signed in here: nothing to wait for
+      // signed in on an earlier visit, but sign-in has not finished loading yet: wait for it instead of saying "sign in"
+      loadPrivy();
+      return new Promise(function (done) {
+        var t0 = Date.now(), poll = setInterval(function () {
+          if (P && st().ready) { clearInterval(poll); done(P.token ? P.token() : null); }
+          else if (failed || Date.now() - t0 > 12000) { clearInterval(poll); done(null); }
+        }, 150);
+      });
+    },
     provider: function () { return st().address ? st().provider : null; }
   };
   paint();
@@ -239,7 +250,7 @@
     var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 2500 }); else setTimeout(fn, 600); };
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);
   }
-  if (/^\/(app|markets)(\.html)?\/?$/.test(location.pathname) || wasSignedIn()) whenIdle(loadPrivy);
+  if (/^\/(app|markets|agent)(\.html)?\/?$/.test(location.pathname) || wasSignedIn()) whenIdle(loadPrivy);
   else whenIdle(function () { // warm the browser's cache without running anything, so the first press of Sign is quick
     var l = document.createElement("link"); l.rel = "modulepreload"; l.href = "/privy/privy.js"; document.head.appendChild(l);
   });

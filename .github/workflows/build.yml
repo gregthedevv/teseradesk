@@ -15,3 +15,12 @@ jobs:
       - run: npm run build
       - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
       - run: node tests/smoke.mjs
+      # after Vercel has had time to deploy this commit: show the security headers the live site really sends
+      - name: Live site headers
+        if: github.ref == 'refs/heads/main'
+        run: |
+          sleep 100
+          for p in / /agent /sandbox-run /privy/privy.js; do
+            echo "== $p"
+            curl -sS -o /dev/null -D - "https://tesseradesk.app$p" | grep -iE "^HTTP|content-security-policy|x-robots-tag|x-content-type|cache-control|location" | cut -c1-400
+          done

@@ -25,7 +25,12 @@ const { handleLog } = await import('./lib/client-log.js');
 
 // the same response headers Vercel adds (vercel.json), so the content security policy can be tested locally
 let SITE_HEADERS = [];
-try { SITE_HEADERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers || []; } catch { /* none */ }
+let RUN_HEADERS = [];
+try {
+  const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers;
+  SITE_HEADERS = rules[0].headers || [];
+  RUN_HEADERS = (rules.find((r) => r.source.startsWith('/sandbox-run')) || {}).headers || [];
+} catch { /* none */ }
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(ROOT, 'public');
@@ -61,7 +66,7 @@ function serveStatic(req, res) {
     fs.stat(target, (e2, st2) => {
       if (e2 || !st2.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
       res.writeHead(found ? 200 : 404, { 'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream', 'Content-Length': st2.size,
-        ...Object.fromEntries(SITE_HEADERS.map((h) => [h.key, h.value])) });
+        ...Object.fromEntries((rel.startsWith('/sandbox-run') ? RUN_HEADERS : SITE_HEADERS).map((h) => [h.key, h.value])) });
       if (req.method === 'HEAD') return res.end();
       fs.createReadStream(target).pipe(res);
     });

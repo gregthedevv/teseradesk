@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src https:; base-uri 'none'; form-action 'none'" />
+<title>Preview</title>
+<!-- Tessera Desk: the box that runs code from the Agent page. It is only ever loaded inside a sandboxed frame, where it
+     has no access to the site, your sign-in, your wallet or anything saved in this browser. -->
+<script>
+(function () {
+  if (window.parent === window) return; // opened on its own: nothing to run
+  function once(e) {
+    if (e.source !== window.parent || !e.data || e.data.t !== "tessera-run" || typeof e.data.html !== "string") return;
+    window.removeEventListener("message", once);
+    document.open(); document.write(e.data.html); document.close();
+  }
+  window.addEventListener("message", once);
+  window.parent.postMessage({ t: "tessera-run-ready" }, "*");
+})();
+</script>
+</head>
+<body></body>
+</html>
