@@ -1,5 +1,6 @@
 name: build
 on:
+  workflow_dispatch:
   push:
     branches: [main, privy]
 jobs:
@@ -22,5 +23,5 @@ jobs:
           sleep 100
           for p in / /agent /sandbox-run /privy/privy.js; do
             echo "== $p"
-            curl -sS -o /dev/null -D - "https://tesseradesk.app$p" | grep -iE "^HTTP|content-security-policy|x-robots-tag|x-content-type|cache-control|location" | cut -c1-400
+            curl -sSL -o /dev/null -D - "https://tesseradesk.app$p" | grep -iE "^HTTP|content-security-policy|x-robots-tag|x-content-type|cache-control|location" | cut -c1-400
           done
