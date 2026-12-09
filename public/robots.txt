@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://tesseradesk.app/sitemap.xml
+Sitemap: https://www.tesseradesk.app/sitemap.xml
