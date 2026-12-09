@@ -22,7 +22,7 @@
   // live mode: the real Hyperliquid account of the signed-in wallet
   var HLX = window.TesseraHL;
   var mode = "paper";
-  var live = { user: null, agent: null, acct: null, meta: null, error: "", walletUsdc: null, gas: null };
+  var live = { user: null, agent: null, acct: null, meta: null, error: "", walletUsdc: null, gas: null, fills: null, fillsAt: 0 };
   var moving = false; // a deposit or withdrawal is in progress
   var proposal = null, propTimer = 0, working = false;
   var isLive = function () { return mode === "live"; };
@@ -115,7 +115,27 @@
     if (!state.day || state.day.date !== today()) { state.day = { date: today(), equity: eq }; saveState(); }
     return state.day.equity ? (eq / state.day.equity - 1) * 100 : 0;
   }
+  function fillsTable() {
+    var box = g("apFillsBox"), body = g("apFills"), f = live.fills;
+    box.hidden = !(isLive() && live.user);
+    if (box.hidden) return;
+    body.textContent = "";
+    var cell = function (tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); };
+    if (!f || !f.length) {
+      var e = document.createElement("tr"); e.className = "dk-empty"; cell(e, f ? "No trades on this account yet." : "Loading your trades…"); e.firstChild.colSpan = 7; body.appendChild(e);
+      return;
+    }
+    f.forEach(function (x) {
+      var d = new Date(x.time), tr = document.createElement("tr");
+      cell(tr, d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      cell(tr, x.coin); cell(tr, x.what); cell(tr, String(x.size)); cell(tr, px(x.px));
+      cell(tr, x.pnl ? (x.pnl >= 0 ? "+" : "−") + "$" + Math.abs(x.pnl).toFixed(2) : "—", x.pnl ? (x.pnl >= 0 ? "dk-up" : "dk-down") : "");
+      cell(tr, "$" + x.fee.toFixed(x.fee < 1 ? 3 : 2));
+      body.appendChild(tr);
+    });
+  }
   function render() {
+    fillsTable();
     if (isLive()) return renderLive();
     var eq = Paper.equity(acct, mark);
     g("apBal").textContent = money(acct.bal);
@@ -289,13 +309,16 @@
         (r[1] || []).forEach(function (o) { if (o.coin === p.coin && o.isTrigger && o.reduceOnly && /stop/i.test(o.orderType || "")) p.sl = +o.triggerPx; });
       });
       live.acct = r[0]; live.meta = r[2]; live.error = "";
+      if (Date.now() - live.fillsAt < 15000) return; // the trade history changes rarely
+      live.fillsAt = Date.now();
+      return HLX.fills(user, 15).then(function (f) { if (live.user === user) live.fills = f; }).catch(function () {});
     }).catch(function () { live.error = "Your Hyperliquid account could not be loaded. Check your connection."; });
   }
   function syncUser() {
     var w = wallet();
     if (w === live.user) return;
     if (running && isLive()) stop("Stopped: the wallet changed.");
-    live.user = w; live.acct = null; live.walletUsdc = null; live.gas = null; live.agent = w ? HLX.loadAgent(w) : null;
+    live.user = w; live.acct = null; live.walletUsdc = null; live.gas = null; live.fills = null; live.fillsAt = 0; live.agent = w ? HLX.loadAgent(w) : null;
     if (!isLive()) return;
     renderSetup(); render();
     refreshLive().then(function () { renderSetup(); render(); });

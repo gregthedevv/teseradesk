@@ -47,6 +47,7 @@ The agent endpoint (`/api/desk`) only answers signed-in visitors: `lib/privy-aut
 | Where | Variable | What it is |
 | --- | --- | --- |
 | Vercel | `ANTHROPIC_API_KEY` | Claude API key. **Required** for the autopilot and the agent |
+| Vercel | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL`, `KV_REST_API_TOKEN`) | Optional. A Redis store for the agent's usage limits, so they survive restarts. Without it limits are counted in memory |
 | Vercel | `AI_MODEL` | Optional. Defaults to `claude-haiku-5-5` |
 | Vercel | `AGENT_PER_MINUTE`, `AGENT_PER_DAY` | Optional chat limits per visitor. Default 8 and 80 |
 | Vercel | `AUTOPILOT_PER_MINUTE`, `AUTOPILOT_PER_DAY` | Optional autopilot check limits per visitor. Default 3 and 400 |
