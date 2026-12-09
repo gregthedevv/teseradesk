@@ -401,3 +401,15 @@
     }, { threshold: 0.3 }).observe(ol);
   })();
 })();
+
+// Copy the token contract address
+(function(){
+  document.querySelectorAll('[data-ca]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-ca'), s = b.querySelector('.ca-s');
+      var done = function(ok){ if (!s) return; s.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ s.textContent = 'Copy'; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function(){ done(true); }, function(){ done(false); });
+      else { try { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); done(document.execCommand('copy')); t.remove(); } catch (e) { done(false); } }
+    });
+  });
+})();

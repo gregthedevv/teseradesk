@@ -1235,8 +1235,12 @@ body.menu-open {
     flex: 1 1 100%;
   }
 
-  .foot-note {
+  .foot-ca {
     order: 4;
+  }
+
+  .foot-note {
+    order: 5;
   }
 }
 
@@ -1546,4 +1550,37 @@ body.menu-open .header {
   .mobile-menu {
     transform: translateX(-50%);
   }
+}
+
+/* ---------- Token contract address ---------- */
+.ca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+.ca:hover { border-color: #fff; }
+.ca-k { font-weight: 700; font-size: 11px; letter-spacing: 0.18em; color: var(--soft); }
+.ca-v { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; font-size: 13px; }
+.ca-s {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 14px;
+  border-radius: 999px; background: #fff; color: #000;
+  font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.foot-ca { margin: 0; font-size: 12px; color: var(--soft); width: 100%; }
+.ca-inline {
+  padding: 0; border: 0; background: none; color: #fff; cursor: pointer;
+  font-family: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; font-size: 12px;
+  word-break: break-all; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .cta-row { flex-wrap: wrap; }
 }
