@@ -66,6 +66,7 @@
       maxPos: Math.round(clampNum(g("apPos").value, 1, 4, 2)),
       stopPct: clampNum(g("apStop").value, 0.5, 90, 5),
       every: Math.round(clampNum(g("apEvery").value, 1, 10, 2)),
+      movePct: [0, 0.3, 0.5, 1, 2].indexOf(+g("apMove").value) > -1 ? +g("apMove").value : 0.5,
       markets: mk
     };
   }
@@ -73,6 +74,7 @@
     if (!L) return;
     g("apMargin").value = L.maxMargin; g("apLev").value = L.maxLev; g("apPos").value = L.maxPos;
     g("apStop").value = L.stopPct; g("apEvery").value = L.every;
+    g("apMove").value = String(L.movePct == null ? 0.5 : L.movePct);
     Array.prototype.forEach.call(document.querySelectorAll(".ap-mk input"), function (c) { c.checked = (L.markets || []).indexOf(c.value) > -1; });
   }
   function lockLimits(on) {
@@ -213,8 +215,8 @@
   }
   function pulse() {
     if (document.hidden || busy || working) return;
-    if (isLive()) { if (moving) return; prices().then(refreshLive).then(function () { renderSetup(); render(); }); return; }
-    prices().then(function (ok) { if (!ok) return; acct = Paper.load(); runTriggers(); render(); });
+    if (isLive()) { if (moving) return; prices().then(refreshLive).then(function () { renderSetup(); render(); nudge(); }); return; }
+    prices().then(function (ok) { if (!ok) return; acct = Paper.load(); runTriggers(); render(); nudge(); });
   }
 
   /* ---------- one autopilot check ---------- */
@@ -239,11 +241,33 @@
     log("info", "Why: " + d.reason);
   }
 
+  // Between timed checks the agent also looks again as soon as a watched market has moved by the chosen percentage
+  // since its last look. Prices are already refreshed every few seconds, so this costs nothing while markets are quiet.
+  var seen = {}, lastCheck = 0;
+  function remember(L) { seen = {}; (L.markets || []).forEach(function (c) { if (mark(c) > 0) seen[c] = mark(c); }); lastCheck = Date.now(); }
+  function nudge() {
+    var L = state.limits;
+    if (!running || busy || working || proposal || document.hidden || !L || !(L.movePct > 0)) return;
+    if (Date.now() - lastCheck < 30000) return; // never more than two looks a minute
+    var hit = null;
+    (L.markets || []).forEach(function (c) {
+      var now = mark(c);
+      if (!(now > 0)) return;
+      if (!(seen[c] > 0)) { seen[c] = now; return; }
+      var move = (now / seen[c] - 1) * 100;
+      if (Math.abs(move) >= L.movePct && (!hit || Math.abs(move) > Math.abs(hit.move))) hit = { coin: c, move: move };
+    });
+    if (!hit) return;
+    log("info", hit.coin + " moved " + (hit.move >= 0 ? "+" : "−") + Math.abs(hit.move).toFixed(2) + "% since the last check, so the agent is looking again now.");
+    clearInterval(timer); timer = setInterval(check, L.every * 60000); // the timed checks restart from here
+    check();
+  }
   function check() {
     if (!running || busy) return;
     if (document.hidden) return; // paused while the page is not visible
     busy = true;
     var L = state.limits;
+    remember(L);
     if (isLive()) { checkLive(L).then(function () { busy = false; render(); }); return; }
     prices().then(function (ok) {
       if (!ok) { log("err", "Live prices could not be loaded, so this check was skipped."); return; }
@@ -609,7 +633,7 @@
     if (isLive() && !ready()) return toast("Turn on live trading first.");
     state.limits = L; saveState(); writeLimits(L);
     running = true; lockLimits(true);
-    setStatus("Running · every " + L.every + " min", "ap-on");
+    setStatus("Running · every " + L.every + " min" + (L.movePct > 0 ? " · or on a " + L.movePct + "% move" : ""), "ap-on");
     log("info", (isLive() ? "Live autopilot started: it proposes, you approve. Max " : "Autopilot started. Max ") + money(L.maxMargin) + " margin, " + L.maxLev + "× leverage, " + L.maxPos + " positions, stop at −" + L.stopPct + "% for the day.");
     clearInterval(timer); timer = setInterval(check, L.every * 60000);
     check();
