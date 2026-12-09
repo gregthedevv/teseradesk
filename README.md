@@ -37,7 +37,7 @@ server.js          run everything locally with `npm install && npm run build && 
 
 ## X bot
 
-`bot/` is the @tesseradesk bot on X (crypto answers in mentions, scheduled market updates). It runs separately on Railway; see `bot/README.md`.
+@TesseraBot (crypto answers in mentions on X) lives in its own repository, gregthedevv/tesserabot, and runs on Railway.
 
 ## Sign-in
 

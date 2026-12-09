@@ -14,7 +14,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm ls @privy-io/react-auth react viem esbuild
       - run: npm run build
-      - run: cd bot && node test.mjs && node test-oauth2.mjs
       - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
       - run: node tests/smoke.mjs
       # after Vercel has had time to deploy this commit: show the security headers the live site really sends
