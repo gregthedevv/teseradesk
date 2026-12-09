@@ -1262,6 +1262,17 @@ a.soc:focus-visible {
   outline-offset: 2px;
 }
 
+/* the buttons look small but answer taps across a full 44px area */
+.soc {
+  position: relative;
+}
+
+.soc::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
 .soc svg {
   display: block;
   width: 14px;

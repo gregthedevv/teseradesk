@@ -419,3 +419,45 @@
   word-break: break-all;
   user-select: all;
 }
+
+/* steps from signing in to a first live trade */
+.lv-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lv-steps li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  column-gap: 10px;
+  align-items: baseline;
+}
+
+.lv-steps b {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lv-steps .is-done {
+  color: var(--muted);
+}
+
+.lv-steps .is-done b {
+  color: #fff;
+}
+
+.lv-steps small {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--muted);
+}

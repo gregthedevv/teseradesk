@@ -323,7 +323,30 @@
     renderSetup(); render();
     refreshLive().then(function () { renderSetup(); render(); });
   }
+  // The way from signing in to a first live trade, with what is already done. It only reads the account.
+  function steps() {
+    var a = live.acct, gas = live.gas, onHl = !!a && (a.equity > 0 || a.free > 0 || a.pos.length > 0), inWallet = live.walletUsdc > 0;
+    var list = [
+      ["Sign in", !!live.user, "Press Sign and use email, Google or your own wallet"],
+      ["Have a little ETH on Arbitrum for network fees", !live.user ? null : onHl ? true : gas ? gas.enough : null, "Send ETH on the Arbitrum network to your wallet address below. A dollar's worth is plenty"],
+      ["Have USDC on Arbitrum in your wallet", !live.user ? null : onHl || inWallet ? true : live.walletUsdc === 0 ? false : null, "Send USDC on the Arbitrum network to your wallet address below"],
+      ["Deposit USDC to Hyperliquid", !live.user || !a ? null : onHl, "Enter an amount (5 USDC or more) in Funds below and press Deposit"],
+      ["Turn on live trading", !!live.agent, "Press Turn on live trading and approve it in your wallet"]
+    ];
+    var ol = g("lvSteps"), next = true;
+    ol.textContent = "";
+    list.forEach(function (s) {
+      var li = document.createElement("li"), b = document.createElement("b"), done = s[1] === true;
+      li.className = done ? "is-done" : "";
+      var isNext = !done && next; // the first step that is not done yet
+      b.textContent = done ? "Done" : isNext ? "Next" : "To do";
+      li.appendChild(b); li.appendChild(document.createTextNode(s[0]));
+      if (isNext) { var hint = document.createElement("small"); hint.textContent = s[2]; li.appendChild(hint); next = false; }
+      ol.appendChild(li);
+    });
+  }
   function renderSetup() {
+    steps();
     var main = g("lvMain"), tag = g("lvTag"), text = g("lvText");
     g("lvOff").hidden = !live.agent;
     main.hidden = !!live.agent;
