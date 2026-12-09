@@ -50,13 +50,13 @@ globalThis.fetch = async (url, o = {}) => {
 };
 const logs = []; const real = console.log; console.log = (...a) => logs.push(a.join(' '));
 const timers = []; globalThis.setInterval = (fn) => { timers.push(fn); return 0; };
-mentions = [{ id: '100', author_id: '5', text: '@tesseradesk old question' }];
+mentions = [{ id: '100', author_id: '5', text: '@tesseradesk old question', created_at: '2026-01-01T00:00:00Z' }];
 await import('./index.mjs'); await new Promise((r) => setTimeout(r, 50));
 const tick = timers[0];
 console.log = real;
 assert.equal(posted.filter((p) => p.reply).length, 0, 'old mentions are not answered'); out('first run skips old mentions');
 assert.equal(posted.filter((p) => !p.reply).length, 1, 'digest posted in its hour'); out('scheduled update posted:', JSON.stringify(posted[0].text));
-mentions.push({ id: '101', author_id: '5', text: '@tesseradesk harga $BTC sekarang berapa?' }, { id: '102', author_id: '1', text: 'my own post @tesseradesk' }, { id: '103', author_id: '6', text: '@tesseradesk', referenced_tweets: [] });
+mentions.push({ created_at: new Date().toISOString(), id: '101', author_id: '5', text: '@tesseradesk harga $BTC sekarang berapa?' }, { id: '102', author_id: '1', text: 'my own post @tesseradesk' }, { id: '103', author_id: '6', text: '@tesseradesk', referenced_tweets: [] });
 await tick(); await tick();
 const replies = posted.filter((p) => p.reply);
 assert.deepEqual(replies.map((p) => p.reply.in_reply_to_tweet_id), ['101']); out('answers a question once, skips its own post and an empty mention');
@@ -77,5 +77,13 @@ assert.ok(!posted.some((p) => p.reply?.in_reply_to_tweet_id === '109') && posted
 out('a mention that fails 3 times is skipped so the rest still get answers');
 aiText = 'x'.repeat(400); const before = posted.length; mentions.push({ id: '108', author_id: '10', text: '@tesseradesk long?' }); await tick();
 assert.equal(posted.length, before); out('never posts text longer than X allows');
+{
+  const S = await import('./store.mjs'); await S.del('tb:since');
+  aiText = 'ETH is $1,420 per Hyperliquid data.'; mentions = []; await tick();
+  mentions.push({ id: '200', author_id: '30', text: '@tesseradesk first ever question?', created_at: new Date().toISOString() });
+  await tick();
+  assert.ok(posted.some((p) => p.reply?.in_reply_to_tweet_id === '200'));
+  out('starting with no mentions, the first new question is still answered');
+}
 console.log('\nall bot checks passed');
 process.exit(0);

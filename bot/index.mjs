@@ -16,6 +16,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 const hour = () => new Date().toISOString().slice(0, 13);
 
 let self = null;
+const STARTED = Date.now();
 
 async function answer(t){
   if (t.author_id === self.id) return 'own post';
@@ -41,11 +42,13 @@ async function checkMentions(){
   const list = await X.mentions(self.id, since);
   if (!list.length) return;
   const newest = list.reduce((a, t) => (BigInt(t.id) > BigInt(a) ? t.id : a), since || '0');
-  if (!since) { await S.set('tb:since', newest); log('first run: starting after mention', newest, '(older mentions are not answered)'); return; }
+  // First run (nothing remembered yet): answer only mentions made after the bot started, never an old backlog.
+  const fresh = since ? list : list.filter((t) => Date.parse(t.created_at) >= STARTED - 60_000);
+  if (!since && fresh.length < list.length) log('first run: skipping', list.length - fresh.length, 'mention(s) from before the bot started');
   // oldest first. If answering fails (X or the AI is down), stop there so the next round tries that mention again;
   // after 3 failed tries it is skipped so one bad mention cannot hold up the rest.
   let upTo = since;
-  for (const t of list.slice().sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))) {
+  for (const t of fresh.slice().sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))) {
     try { log('mention', t.id, '→', await answer(t)); }
     catch (e) {
       const tries = await S.count('tb:fail:' + t.id, 86400);
@@ -54,6 +57,7 @@ async function checkMentions(){
     }
     upTo = t.id;
   }
+  if (!since && upTo === since && fresh.length === 0) upTo = newest; // only old mentions: start after them
   if (upTo !== since) await S.set('tb:since', upTo);
 }
 
